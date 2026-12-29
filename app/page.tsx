@@ -117,7 +117,7 @@ export default function Home() {
 
       {/* LOCATION */}
       <div className="bg-red-600 text-white text-center py-2 text-sm md:text-lg font-bold">
-        📍 Simara Mall, 4th Floor, Room F63, Nairobi
+        📍 Simara Mall (Former Tuskys), Opposite Kenya National Archives, Tom Mboya Street, Nairobi CBD | 4th Floor, Room F64
       </div>
 
       {/* JIJI BANNER */}
@@ -450,12 +450,14 @@ export default function Home() {
           </h2>
 
           <p className="text-base md:text-lg text-gray-300 leading-6 md:leading-7 mb-4">
-            Simara Mall (Former Tuskys, Opposite National Archives), 4th Floor,
-            Room F63, Nairobi.
+            📍 Simara Mall (Former Tuskys)<br />
+            Opposite Kenya National Archives<br />
+            Tom Mboya Street, Nairobi CBD<br />
+            4th Floor, Room F64
           </p>
 
           <p className="text-2xl md:text-3xl font-black text-white mb-6">
-            +254 720 082 614
+            📞 0720 082 614
           </p>
 
           <div className="flex flex-col md:flex-row justify-center gap-4">
