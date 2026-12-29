@@ -414,29 +414,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* MPESA PAYMENT */}
-      <section className="py-12 md:py-16 px-4 md:px-6 bg-black border-t border-white/10">
-
-        <div className="max-w-6xl mx-auto text-center">
-
-          <h2 className="text-3xl md:text-5xl font-black text-white mb-4">
-            PAY VIA{" "}
-            <span className="text-green-500">
-              M-PESA
-            </span>
-          </h2>
-
-          <div className="w-24 h-1 bg-green-500 mx-auto mb-8" />
-
-          <img
-            src="/images/mpesa-till.jpg"
-            alt="Samplus Camera M-Pesa Till Number"
-            className="w-full rounded-3xl shadow-2xl"
-          />
-
-        </div>
-      </section>
-
       {/* CONTACT */}
       <section
         id="contact"
