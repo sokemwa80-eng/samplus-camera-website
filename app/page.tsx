@@ -1,36 +1,81 @@
 "use client";
 
+import { useState } from "react";
 import { Camera, MessageCircle, ShoppingBag } from "lucide-react";
 import { products } from "../data/products";
 
-const categories = [
-  "DSLR and Mirrorless Cameras",
-  "Professional Video Camcorders",
-  "PTZ Cameras",
-  "Action Cameras",
-  "Cinema Cameras",
-  "Camera Lenses",
-  "Drones",
-  "Audio Equipment",
-  "Lighting Equipment",
-  "Live Streaming Equipment",
-  "Wireless Video Transmission Systems",
-  "Gaming Consoles",
-  "Gaming Laptops",
-  "Camera Accessories",
-  "Memory Cards & Storage",
-  "Batteries & Chargers",
-  "Tripods & Stabilizers",
-  "Monitors & Recorders",
-  "Video Switchers",
-  "Computers & Editing Equipment",
-  "Gimbals",
-  "Adapters",
-  "Phones & Tablets",
-  "Video Camera Accessories",
+type CatalogProduct = {
+  name: string; price: string; oldPrice?: string; image: string;
+  category: string; description?: string; specs?: string[]; outOfStock?: boolean;
+};
+
+const departments = [
+  { name: "Cameras", categories: ["DSLR and Mirrorless Cameras", "Cinema Cameras", "Professional Video Camcorders", "PTZ Cameras", "Action Cameras"] },
+  { name: "Lenses & Adapters", categories: ["Camera Lenses", "Adapters"] },
+  { name: "Drones", categories: ["Drones"] },
+  { name: "Audio", categories: ["Audio Equipment"] },
+  { name: "Lighting", categories: ["Lighting Equipment"] },
+  { name: "Live Streaming & Video", categories: ["Live Streaming Equipment", "Video Switchers", "Wireless Video Transmission Systems", "Monitors & Recorders"] },
+  { name: "Accessories", categories: ["Camera Accessories", "Memory Cards & Storage", "Batteries & Chargers", "Tripods & Stabilizers", "Gimbals", "Video Camera Accessories"] },
+  { name: "Phones & Tablets", categories: ["Phones & Tablets"] },
+  { name: "Computers & Gaming", categories: ["Computers & Editing Equipment", "Gaming Laptops", "Gaming Consoles"] },
 ];
 
+const catalog: CatalogProduct[] = products.filter((item, index, all) => all.findIndex((candidate) => JSON.stringify(candidate) === JSON.stringify(item)) === index);
+const categoryOf = (item: CatalogProduct) => item.category === "Cameras" ? "DSLR and Mirrorless Cameras" : item.category;
+const known = departments.flatMap((entry) => entry.categories);
+const categories = [...known, ...new Set(catalog.map(categoryOf).filter((category) => !known.includes(category)))];
+const priceNumber = (price: string) => Number(price.replace(/[^\d]/g, ""));
+const savings = (item: CatalogProduct) => item.oldPrice ? Math.max(0, priceNumber(item.oldPrice) - priceNumber(item.price)) : 0;
+const hotDeals = catalog.filter((item) => !item.outOfStock && savings(item) > 0);
+const grid = "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-5";
+
+function ProductCard({ item }: { item: CatalogProduct }) {
+  const message = encodeURIComponent(`Hello Samplus Camera,\n\nI am interested in this product:\n\n${item.name}\n\nPrice: ${item.price}\n\nProduct Image:\n${new URL(item.image, "https://shop.sampluscamera.com").href}`);
+  const saving = savings(item);
+  return (
+    <a href={`https://wa.me/254720082614?text=${message}`} target="_blank" rel="noopener noreferrer"
+      className="group flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-zinc-700 bg-zinc-950 transition hover:border-red-500 focus-visible:outline-2 focus-visible:outline-red-500">
+      <div className="relative aspect-[4/3] bg-white flex items-center justify-center p-3">
+        <img src={item.image} alt={item.name} loading="lazy" className="max-w-full max-h-full object-contain" />
+        {item.outOfStock ? <span className="absolute top-2 left-2 rounded bg-zinc-900 px-2 py-1 text-[10px] md:text-xs font-bold">OUT OF STOCK</span> : saving > 0 ? <span className="absolute top-2 left-2 rounded bg-red-600 px-2 py-1 text-[10px] md:text-xs font-bold">SAVE KSh {saving.toLocaleString("en-KE")}</span> : null}
+      </div>
+      <div className="flex flex-1 flex-col p-3 md:p-4 gap-2">
+        <h3 className="text-sm md:text-base font-bold leading-snug break-words">{item.name}</h3>
+        <div className="mt-auto">
+          {saving > 0 && <p className="text-xs md:text-sm text-zinc-400 line-through">{item.oldPrice}</p>}
+          <p className="text-base md:text-xl font-black text-red-400 break-words">{item.price}</p>
+          <span className="mt-2 flex items-center justify-center rounded-lg bg-green-700 group-hover:bg-green-600 px-2 py-2 text-xs md:text-sm font-bold">{item.outOfStock ? "Ask availability" : "Enquire on WhatsApp"}</span>
+        </div>
+      </div>
+    </a>
+  );
+}
+
 export default function Home() {
+  const [department, setDepartment] = useState("All");
+  const [category, setCategory] = useState("All");
+  const [query, setQuery] = useState("");
+  const [sort, setSort] = useState("featured");
+  const [availableOnly, setAvailableOnly] = useState(false);
+  const [expanded, setExpanded] = useState<string[]>([]);
+  const [showDeals, setShowDeals] = useState(false);
+  const selected = departments.find((entry) => entry.name === department);
+  const visibleCategories = selected ? selected.categories : categories;
+  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const matching = catalog.filter((item) =>
+    visibleCategories.includes(categoryOf(item)) && (category === "All" || categoryOf(item) === category) &&
+    (!availableOnly || !item.outOfStock) && terms.every((term) => [item.name, categoryOf(item), item.description, ...(item.specs || [])].join(" ").toLowerCase().includes(term))
+  );
+  const filtered = matching.slice().sort((a, b) => {
+    if (sort === "price-low") return priceNumber(a.price) - priceNumber(b.price);
+    if (sort === "price-high") return priceNumber(b.price) - priceNumber(a.price);
+    if (sort === "name") return a.name.localeCompare(b.name);
+    return Number(!!a.outOfStock) - Number(!!b.outOfStock);
+  });
+  const browsing = !query.trim() && department === "All" && category === "All" && sort === "featured" && !availableOnly;
+  const selectDepartment = (name: string) => { setDepartment(name); setCategory("All"); setExpanded([]); };
+  const clearFilters = () => { selectDepartment("All"); setQuery(""); setSort("featured"); setAvailableOnly(false); };
   return (
     <main className="min-h-screen bg-black text-white overflow-x-hidden w-full max-w-full">
 
@@ -41,13 +86,13 @@ export default function Home() {
           <a href="#" className="flex items-center gap-3 whitespace-nowrap">
             <Camera className="text-red-600 w-7 h-7 md:w-8 md:h-8" />
 
-            <span className="text-xl md:text-4xl font-black whitespace-nowrap">
+            <span className="text-base sm:text-xl lg:text-4xl font-black whitespace-nowrap">
               <span className="text-red-600">SAMPLUS</span>{" "}
               <span className="text-white">CAMERA</span>
             </span>
           </a>
 
-          <div className="hidden md:flex items-center gap-10 font-bold text-xl">
+          <div className="hidden lg:flex items-center gap-7 font-bold text-lg">
             <a href="#" className="text-red-500">
               Home
             </a>
@@ -72,8 +117,7 @@ export default function Home() {
 
       {/* LOCATION */}
       <div className="bg-red-600 text-white text-center py-2 text-sm md:text-lg font-bold">
-        📍 Simara Mall, 4th Floor, Room F63, Nairobi |{" "}
-        {new Date().toLocaleString()}
+        📍 Simara Mall, 4th Floor, Room F63, Nairobi
       </div>
 
       {/* JIJI BANNER */}
@@ -150,243 +194,65 @@ export default function Home() {
         </div>
       </section>
 
-      {/* HOT DEALS */}
-      <section className="bg-black -mt-0 pt-0 pb-2 w-full">
-
-        <h2 className="text-center text-4xl md:text-5xl font-black text-white mb-4 flex items-center justify-center gap-3">
-          🔥 HOT DEALS
-        </h2>
-
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(320px,1fr))] gap-1 w-full">
-
-          {products
-            .filter((p) => p.oldPrice)
-            .map((item) => {
-
-              const was = parseInt(
-                item.oldPrice!.replace(/[^\d]/g, "")
-              );
-
-              const now = parseInt(
-                (item.price ?? "0").replace(/[^\d]/g, "")
-              );
-
-              const save = was - now;
-
-              const whatsappMessage = encodeURIComponent(
-                `Hello Samplus Camera,
-
-I am interested in this product:
-
-${item.name}
-
-Price: ${item.price}
-
-Product Image:
-https://shop.sampluscamera.com${item.image}`
-              );
-
-              return (
-                <div
-                  key={item.name}
-                  className="bg-black border border-red-600 rounded-lg p-2 overflow-hidden w-full"
-                >
-
-                  <a
-                    href={`https://wa.me/254720082614?text=${whatsappMessage}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <div className="bg-white h-40 flex items-center justify-center overflow-hidden rounded-lg mt-2">
-
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                        className="max-w-full max-h-full object-contain p-1"
-                      />
-
-                    </div>
-                  </a>
-
-                  <h3 className="text-base md:text-xl font-bold text-white">
-                    {item.name}
-                  </h3>
-
-                  <div className="inline-block bg-red-600 text-white px-2 py-1 rounded rotate-[-5deg] mt-2">
-
-                    <p className="text-sm font-black leading-none">
-                      SAVE
-                    </p>
-
-                    <p className="text-lg font-black leading-none mt-1 whitespace-nowrap">
-                      KSh {save.toLocaleString()}
-                    </p>
-
-                  </div>
-
-                  <div className="flex justify-between items-end gap-2 mt-2">
-
-                    <div>
-                      <p className="text-white text-sm font-black">
-                        WAS
-                      </p>
-
-                      <p className="text-white text-xl font-black whitespace-nowrap">
-                        {item.oldPrice}
-                      </p>
-                    </div>
-
-                    <div className="text-right">
-
-                      <p className="text-white text-xl font-black">
-                        NOW
-                      </p>
-
-                      <div className="bg-red-600 px-2 py-1 rounded">
-                        <p className="text-white text-2xl font-black whitespace-nowrap">
-                          {item.price}
-                        </p>
-                      </div>
-
-                      <a
-                        href={`https://wa.me/254720082614?text=${whatsappMessage}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-block mt-1 bg-green-500 hover:bg-green-600 text-white font-bold px-2 py-1 rounded text-xs transition"
-                      >
-                        SHOP NOW
-                      </a>
-
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-
-        </div>
-      </section>
-
       {/* PRODUCTS */}
-      <section
-        id="products"
-        className="w-full py-10 md:py-16 px-2 md:px-6 bg-black"
-      >
-
-        <div className="w-full">
-
-          {categories.map((category) => {
-
-            const categoryProducts = products.filter(
-              (item) => item.category === category
-            );
-
-            if (categoryProducts.length === 0) return null;
-
-            return (
-              <div key={category} className="mb-8">
-
-                <div className="text-center mb-8">
-
-                  <h2 className="text-3xl md:text-5xl font-black text-white">
-                    {category}
-                  </h2>
-
-                  <div className="w-32 h-1 bg-red-600 mx-auto rounded-full mt-3" />
-
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-
-                  {categoryProducts.map((item) => {
-
-                    const whatsappMessage = encodeURIComponent(
-                      `Hello Samplus Camera,
-
-I am interested in this product:
-
-${item.name}
-
-Price: ${item.price}
-
-Product Image:
-https://shop.sampluscamera.com${item.image}`
-                    );
-
-                    return (
-                      <a
-                        key={item.name}
-                        href={`https://wa.me/254720082614?text=${whatsappMessage}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="block"
-                      >
-
-                        <div className="bg-zinc-950 border-2 border-red-600 rounded-3xl overflow-hidden hover:scale-[1.02] transition">
-
-                          {/* IMAGE */}
-                          <div className="relative bg-white h-70 md:h-80 flex items-center justify-center overflow-hidden p-2">
-
-                            {item.outOfStock && (
-                              <div className="absolute top-8 -left-2 rotate-[-45deg] bg-red-600 text-white font-extrabold text-base px-10 py-2 z-10 shadow-lg">
-                                OUT OF STOCK
-                              </div>
-                            )}
-
-                            <img
-                              src={item.image}
-                              alt={item.name}
-                              className="max-w-full max-h-full object-contain"
-                            />
-
-                          </div>
-
-                          {/* DETAILS */}
-                          <div className="p-4 bg-zinc-950">
-
-                            <h3 className="text-xl md:text-2xl font-bold text-white leading-tight mb-2 line-clamp-2">
-                              {item.name}
-                            </h3>
-
-                            <div className="flex items-center gap-4 mt-2 flex-wrap">
-
-                              {item.oldPrice && (
-                                <span className="bg-red-600 text-white text-xl font-bold px-2 py-1 rounded">
-                                  PRICE DROP
-                                </span>
-                              )}
-
-                              {item.oldPrice && (
-                                <span
-                                  className="text-white text-xl font-bold"
-                                  style={{
-                                    textDecoration: "line-through",
-                                    textDecorationColor: "red",
-                                    textDecorationThickness: "2px",
-                                  }}
-                                >
-                                  {item.oldPrice}
-                                </span>
-                              )}
-
-                              <span className="text-red-500 text-xl md:text-2xl font-black">
-                                {item.price}
-                              </span>
-
-                            </div>
-
-                          </div>
-
-                        </div>
-                      </a>
-                    );
-                  })}
-
-                </div>
-              </div>
-            );
-          })}
-
+      <section id="products" className="mx-auto max-w-screen-2xl scroll-mt-24 px-3 md:px-8 py-8 md:py-12">
+        <div className="mb-5">
+          <p className="text-xs font-black uppercase tracking-widest text-red-400">Shop by department</p>
+          <h2 className="text-3xl md:text-5xl font-black">Explore our products</h2>
+          <p className="mt-2 text-zinc-400">Find the gear you need by category, brand or model.</p>
         </div>
+        <div className="rounded-2xl border border-zinc-700 bg-zinc-900 p-3 md:p-5 mb-7">
+          <label htmlFor="product-search" className="text-sm font-bold block mb-2">Search products</label>
+          <input id="product-search" type="search" placeholder="Try Canon R5, DJI or iPhone…" value={query} onChange={(event) => setQuery(event.target.value)} className="w-full rounded-lg border border-zinc-500 bg-black px-4 py-3 text-white text-base focus:border-red-500 focus:outline-none" />
+          <div className="mt-4 flex flex-wrap gap-2" aria-label="Product departments">
+            {["All", ...departments.filter((entry) => catalog.some((item) => entry.categories.includes(categoryOf(item)))).map((entry) => entry.name)].map((name) => (
+              <button key={name} type="button" aria-pressed={department === name} onClick={() => selectDepartment(name)} className={`rounded-full border px-3 py-2 text-xs md:text-sm font-bold transition ${department === name ? "border-red-600 bg-red-600" : "border-zinc-600 bg-black hover:border-red-500"}`}>{name === "All" ? "All products" : name}</button>
+            ))}
+          </div>
+          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 items-end">
+            <label className="block text-xs text-zinc-300 font-semibold">Category
+              <select value={category} onChange={(event) => setCategory(event.target.value)} className="mt-1 w-full rounded-lg border border-zinc-600 bg-black p-2.5 text-sm text-white">
+                <option value="All">All categories</option>
+                {visibleCategories.filter((name) => catalog.some((item) => categoryOf(item) === name)).map((name) => <option key={name} value={name}>{name}</option>)}
+              </select>
+            </label>
+            <label className="block text-xs text-zinc-300 font-semibold">Sort products
+              <select value={sort} onChange={(event) => setSort(event.target.value)} className="mt-1 w-full rounded-lg border border-zinc-600 bg-black p-2.5 text-sm text-white">
+                <option value="featured">Featured first</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name: A–Z</option>
+              </select>
+            </label>
+            <label className="flex items-center gap-2 py-2 text-sm font-semibold"><input type="checkbox" checked={availableOnly} onChange={(event) => setAvailableOnly(event.target.checked)} className="accent-red-600 w-4 h-4" /> Hide items marked out of stock</label>
+          </div>
+          <div className="mt-4 flex items-center justify-between gap-2 text-sm">
+            <p aria-live="polite" className="text-zinc-300">{matching.length} {matching.length === 1 ? "product" : "products"} found</p>
+            {!browsing && <button type="button" onClick={clearFilters} className="text-red-400 hover:underline font-bold">Clear filters</button>}
+          </div>
+        </div>
+        {browsing && hotDeals.length > 0 && (
+          <div className="mb-10 pb-5 border-b border-zinc-800">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div><p className="text-xs font-black tracking-widest text-red-400 uppercase">Special offers</p><h2 className="text-2xl md:text-4xl font-black">🔥 Hot Deals</h2></div>
+              <button type="button" onClick={() => setShowDeals(!showDeals)} className="rounded-lg border border-red-600 px-4 py-2 text-sm font-bold hover:bg-red-600" aria-expanded={showDeals}>{showDeals ? "Show fewer deals" : `View all ${hotDeals.length} deals`}</button>
+            </div>
+            <div className={grid}>{(showDeals ? hotDeals : hotDeals.slice(0, 5)).map((item, index) => <ProductCard key={`${item.name}-${index}`} item={item} />)}</div>
+          </div>
+        )}
+        {matching.length === 0 ? <div className="rounded-xl border border-zinc-700 p-8 text-center"><h3 className="font-bold text-xl">No matching products</h3><p className="mt-2 text-zinc-400">Try another model or clear your filters.</p><button type="button" onClick={clearFilters} className="mt-4 rounded-lg bg-red-600 px-4 py-2 font-bold">Show all products</button></div> : sort !== "featured" ? (
+          <div className={grid}>{filtered.map((item, index) => <ProductCard key={`${item.name}-${index}`} item={item} />)}</div>
+        ) : visibleCategories.map((name) => {
+          const items = filtered.filter((item) => categoryOf(item) === name);
+          if (!items.length) return null;
+          const isExpanded = expanded.includes(name) || !browsing;
+          return (
+            <div key={name} className="mb-10">
+              <div className="mb-4 pb-3 border-b border-zinc-800 flex flex-wrap justify-between items-end gap-2">
+                <div><h3 className="text-xl md:text-3xl font-black">{name}</h3><p className="text-sm text-zinc-400 mt-1">{items.length} {items.length === 1 ? "product" : "products"}</p></div>
+                {browsing && items.length > 5 && <button type="button" aria-expanded={isExpanded} onClick={() => setExpanded((current) => isExpanded ? current.filter((entry) => entry !== name) : [...current, name])} className="rounded-lg border border-red-600 px-3 py-2 text-sm text-red-300 hover:bg-red-600 hover:text-white font-bold">{isExpanded ? "Show fewer" : `View all ${items.length}`}</button>}
+              </div>
+              <div className={grid}>{(isExpanded ? items : items.slice(0, 5)).map((item, index) => <ProductCard key={`${item.name}-${index}`} item={item} />)}</div>
+            </div>
+          );
+        })}
       </section>
 
       {/* ABOUT */}
