@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Camera, MessageCircle, ShoppingBag, Image as ImageIcon } from "lucide-react";
 import { products } from "../data/products";
 
@@ -68,6 +68,13 @@ function ProductCard({ item }: { item: CatalogProduct }) {
 }
 
 export default function Home() {
+  // Always start at the top of the page on load / refresh (no scroll restoration).
+  useEffect(() => {
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+    window.scrollTo(0, 0);
+  }, []);
   const [catalogueMode, setCatalogueMode] = useState<"stock" | "full">("stock");
   const activeCatalog = catalogueMode === "stock" ? stockCatalog : catalog;
   const [department, setDepartment] = useState("All");
