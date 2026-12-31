@@ -521,8 +521,9 @@ export default function Home() {
       </section>
 
       {/* TRUSTED BRANDS */}
-      <section className="py-12 px-4 md:px-6 bg-white border-t border-zinc-200">
-        <div className="max-w-screen-2xl mx-auto">
+      <section className="relative py-12 px-4 md:px-6 border-t border-zinc-200 overflow-hidden" style={{ backgroundImage: "url('/images/simara-mall.jpg')", backgroundSize: "cover", backgroundPosition: "center" }}>
+        <div className="absolute inset-0 bg-white/88" aria-hidden="true" />
+        <div className="relative max-w-screen-2xl mx-auto">
           <h2 className="text-center text-xl md:text-3xl font-black mb-2">Trusted <span className="text-red-600">Brands</span> We Stock</h2>
           <div className="w-20 h-1 bg-red-600 mx-auto mb-8" />
           <p className="text-center text-sm md:text-base text-zinc-500 mb-8 -mt-4">Genuine gear from the world&apos;s leading camera and creator brands.</p>
