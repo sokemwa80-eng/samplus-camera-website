@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Camera, Mail, MapPin, MessageCircle, Phone, ShoppingBag, Image as ImageIcon } from "lucide-react";
 import { products } from "../data/products";
 
@@ -99,7 +100,7 @@ function ProductCard({ item }: { item: CatalogProduct }) {
         </a>
       </div>
       {item.credit && hasPhoto && <p className="px-3 pb-2 text-[10px] leading-tight text-zinc-500 break-words"><a className="underline" href={item.credit.url} target="_blank" rel="noopener noreferrer">{item.credit.author || "Wikimedia Commons"}</a> · {item.credit.licenseUrl ? <a className="underline" href={item.credit.licenseUrl} target="_blank" rel="noopener noreferrer">{item.credit.license}</a> : item.credit.license}</p>}
-      {viewerOpen && hasPhoto && (
+      {viewerOpen && hasPhoto && createPortal((
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4" onClick={() => setViewerOpen(false)} role="dialog" aria-modal="true" aria-label={item.name}>
           <div className="w-full max-w-2xl max-h-full overflow-y-auto rounded-2xl bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="relative bg-zinc-50">
@@ -120,7 +121,7 @@ function ProductCard({ item }: { item: CatalogProduct }) {
             </div>
           </div>
         </div>
-      )}
+      ), document.body)}
     </article>
   );
 }
