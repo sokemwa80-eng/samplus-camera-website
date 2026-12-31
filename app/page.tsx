@@ -109,7 +109,8 @@ function ProductCard({ item }: { item: CatalogProduct }) {
             <div className="p-4 md:p-5">
               <p className="text-[10px] font-bold uppercase tracking-wide text-zinc-400">{categoryOf(item)}</p>
               <h3 className="mt-1 text-lg md:text-xl font-bold leading-snug">{item.name}</h3>
-              {item.specs?.length ? <p className="mt-1 text-sm text-zinc-500">{item.specs.join(" • ")}</p> : null}
+              {item.description ? <p className="mt-2 text-sm leading-6 text-zinc-600">{item.description}</p> : null}
+              {item.specs?.length ? <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-sm text-zinc-600">{item.specs.map((spec) => <li key={spec} className="flex gap-2"><span className="text-green-600 font-bold">✓</span>{spec}</li>)}</ul> : null}
               <div className="mt-3 flex items-center justify-between gap-3">
                 <p className={`text-xl md:text-2xl font-black ${saving > 0 ? "text-red-600" : "text-zinc-900"}`}>{item.price}</p>
                 <span className={`shrink-0 text-xs font-bold ${item.outOfStock ? "text-zinc-400" : "text-green-600"}`}>{item.outOfStock ? "Out of stock" : item.inStock ? "In stock" : ""}</span>
