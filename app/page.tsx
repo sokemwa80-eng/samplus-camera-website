@@ -55,33 +55,71 @@ const grid = "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-
 
 function ProductCard({ item }: { item: CatalogProduct }) {
   const [imageFailed, setImageFailed] = useState(false);
+  const [viewerOpen, setViewerOpen] = useState(false);
   const hasPhoto = Boolean(item.image) && !imageFailed;
   const imageLink = item.image && !item.inStock ? `\n\nProduct Image:\n${new URL(item.image, "https://shop.sampluscamera.com").href}` : "";
   const message = encodeURIComponent(`Hello Samplus Camera,\n\nI am interested in this product:\n\n${item.name}\n\nPrice: ${item.price}${imageLink}`);
+  const waLink = `https://wa.me/254720082614?text=${message}`;
   const saving = savings(item);
   const pct = discountPct(item);
+  useEffect(() => {
+    if (!viewerOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setViewerOpen(false); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [viewerOpen]);
   return (
     <article className="product-card h-full min-w-0 flex flex-col overflow-hidden bg-white text-zinc-900">
-      <a href={`https://wa.me/254720082614?text=${message}`} target="_blank" rel="noopener noreferrer"
-        className="group flex flex-1 min-w-0 flex-col focus-visible:outline-2 focus-visible:outline-red-500">
-        <div className="relative aspect-[3/4] bg-zinc-50 flex items-center justify-center overflow-hidden">
-          {hasPhoto ? <img src={item.image} alt={item.name} loading="lazy" referrerPolicy="no-referrer" onError={() => setImageFailed(true)} className="product-image w-full h-full object-cover" /> : <div className="flex flex-col items-center justify-center text-center text-zinc-400 px-3"><ImageIcon className="h-12 w-12 mb-1"/><span className="text-xs font-semibold">Ask for product photo</span></div>}
-        </div>
-        <div className="flex flex-1 flex-col pt-2 pb-1 gap-1">
-          <p className="text-[10px] font-bold uppercase tracking-wide text-zinc-400">{categoryOf(item)}</p>
-          <div className="flex items-center gap-1.5 min-w-0">
-            {pct > 0 && <span className="shrink-0 rounded-sm bg-rose-50 px-1.5 py-0.5 text-[11px] font-black text-red-600">-{pct}%</span>}
-            <h3 className="text-[13px] md:text-sm font-medium leading-snug truncate">{item.name}</h3>
+      <div className="group flex flex-1 min-w-0 flex-col">
+        {hasPhoto ? (
+          <button type="button" onClick={() => setViewerOpen(true)} aria-label={`View photo of ${item.name}`} className="block w-full cursor-pointer focus-visible:outline-2 focus-visible:outline-red-500">
+            <div className="relative aspect-[3/4] bg-zinc-50 flex items-center justify-center overflow-hidden">
+              <img src={item.image} alt={item.name} loading="lazy" referrerPolicy="no-referrer" onError={() => setImageFailed(true)} className="product-image w-full h-full object-cover" />
+            </div>
+          </button>
+        ) : (
+          <div className="relative aspect-[3/4] bg-zinc-50 flex items-center justify-center overflow-hidden">
+            <div className="flex flex-col items-center justify-center text-center text-zinc-400 px-3"><ImageIcon className="h-12 w-12 mb-1"/><span className="text-xs font-semibold">Ask for product photo</span></div>
           </div>
-          {item.inStock && item.specs?.length ? <p className="text-[11px] text-zinc-500 truncate">{item.specs.join(" • ")}</p> : null}
-          <div className="mt-auto pt-1 flex items-center justify-between gap-2">
-            <p className={`text-base md:text-lg font-black break-words ${saving > 0 ? "text-red-600" : "text-zinc-900"}`}>{item.price}</p>
-            <span className={`shrink-0 text-[10px] md:text-[11px] font-bold ${item.outOfStock ? "text-zinc-400" : "text-green-600"}`}>{item.outOfStock ? "Out of stock" : item.inStock ? "In stock" : ""}</span>
+        )}
+        <a href={waLink} target="_blank" rel="noopener noreferrer" className="flex flex-1 min-w-0 flex-col focus-visible:outline-2 focus-visible:outline-red-500">
+          <div className="flex flex-1 flex-col pt-2 pb-1 gap-1">
+            <p className="text-[10px] font-bold uppercase tracking-wide text-zinc-400">{categoryOf(item)}</p>
+            <div className="flex items-center gap-1.5 min-w-0">
+              {pct > 0 && <span className="shrink-0 rounded-sm bg-rose-50 px-1.5 py-0.5 text-[11px] font-black text-red-600">-{pct}%</span>}
+              <h3 className="text-[13px] md:text-sm font-medium leading-snug truncate">{item.name}</h3>
+            </div>
+            {item.inStock && item.specs?.length ? <p className="text-[11px] text-zinc-500 truncate">{item.specs.join(" • ")}</p> : null}
+            <div className="mt-auto pt-1 flex items-center justify-between gap-2">
+              <p className={`text-base md:text-lg font-black break-words ${saving > 0 ? "text-red-600" : "text-zinc-900"}`}>{item.price}</p>
+              <span className={`shrink-0 text-[10px] md:text-[11px] font-bold ${item.outOfStock ? "text-zinc-400" : "text-green-600"}`}>{item.outOfStock ? "Out of stock" : item.inStock ? "In stock" : ""}</span>
+            </div>
+            <span className="mt-1.5 flex items-center justify-center gap-1.5 rounded-full bg-green-600 group-hover:bg-green-700 px-2 py-1.5 text-xs font-bold text-white"><MessageCircle size={14} />{item.outOfStock ? "Ask availability" : "Order on WhatsApp"}</span>
           </div>
-          <span className="mt-1.5 flex items-center justify-center gap-1.5 rounded-full bg-green-600 group-hover:bg-green-700 px-2 py-1.5 text-xs font-bold text-white"><MessageCircle size={14} />{item.outOfStock ? "Ask availability" : "Order on WhatsApp"}</span>
-        </div>
-      </a>
+        </a>
+      </div>
       {item.credit && hasPhoto && <p className="px-3 pb-2 text-[10px] leading-tight text-zinc-500 break-words"><a className="underline" href={item.credit.url} target="_blank" rel="noopener noreferrer">{item.credit.author || "Wikimedia Commons"}</a> · {item.credit.licenseUrl ? <a className="underline" href={item.credit.licenseUrl} target="_blank" rel="noopener noreferrer">{item.credit.license}</a> : item.credit.license}</p>}
+      {viewerOpen && hasPhoto && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4" onClick={() => setViewerOpen(false)} role="dialog" aria-modal="true" aria-label={item.name}>
+          <div className="w-full max-w-2xl max-h-full overflow-y-auto rounded-2xl bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="relative bg-zinc-50">
+              <img src={item.image} alt={item.name} referrerPolicy="no-referrer" className="w-full max-h-[65vh] object-contain" />
+              <button type="button" onClick={() => setViewerOpen(false)} aria-label="Close" className="absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/70 text-white text-lg font-bold hover:bg-black">×</button>
+            </div>
+            <div className="p-4 md:p-5">
+              <p className="text-[10px] font-bold uppercase tracking-wide text-zinc-400">{categoryOf(item)}</p>
+              <h3 className="mt-1 text-lg md:text-xl font-bold leading-snug">{item.name}</h3>
+              {item.specs?.length ? <p className="mt-1 text-sm text-zinc-500">{item.specs.join(" • ")}</p> : null}
+              <div className="mt-3 flex items-center justify-between gap-3">
+                <p className={`text-xl md:text-2xl font-black ${saving > 0 ? "text-red-600" : "text-zinc-900"}`}>{item.price}</p>
+                <span className={`shrink-0 text-xs font-bold ${item.outOfStock ? "text-zinc-400" : "text-green-600"}`}>{item.outOfStock ? "Out of stock" : item.inStock ? "In stock" : ""}</span>
+              </div>
+              <a href={waLink} target="_blank" rel="noopener noreferrer" className="mt-4 flex items-center justify-center gap-2 rounded-full bg-green-600 hover:bg-green-700 px-4 py-3 text-base font-bold text-white"><MessageCircle size={18} />{item.outOfStock ? "Ask availability on WhatsApp" : "Order Now on WhatsApp"}</a>
+              <button type="button" onClick={() => setViewerOpen(false)} className="mt-2 w-full rounded-full border border-zinc-300 px-4 py-2.5 text-sm font-bold text-zinc-700 hover:bg-zinc-50">Close</button>
+            </div>
+          </div>
+        </div>
+      )}
     </article>
   );
 }
