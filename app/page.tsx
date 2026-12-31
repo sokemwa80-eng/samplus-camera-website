@@ -51,7 +51,7 @@ const priceNumber = (price: string) => Number(price.replace(/[^\d]/g, ""));
 const savings = (item: CatalogProduct) => item.oldPrice ? Math.max(0, priceNumber(item.oldPrice) - priceNumber(item.price)) : 0;
 const hotDeals = catalog.filter((item) => !item.outOfStock && savings(item) > 0);
 const discountPct = (item: CatalogProduct) => item.oldPrice && priceNumber(item.oldPrice) > 0 ? Math.round((savings(item) / priceNumber(item.oldPrice)) * 100) : 0;
-const grid = "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-5";
+const grid = "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 md:gap-3";
 
 function ProductCard({ item }: { item: CatalogProduct }) {
   const [imageFailed, setImageFailed] = useState(false);
@@ -61,24 +61,24 @@ function ProductCard({ item }: { item: CatalogProduct }) {
   const saving = savings(item);
   const pct = discountPct(item);
   return (
-    <article className="product-card h-full min-w-0 flex flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white text-zinc-900 shadow-sm transition hover:border-red-500 hover:shadow-lg">
+    <article className="product-card h-full min-w-0 flex flex-col overflow-hidden bg-white text-zinc-900">
       <a href={`https://wa.me/254720082614?text=${message}`} target="_blank" rel="noopener noreferrer"
         className="group flex flex-1 min-w-0 flex-col focus-visible:outline-2 focus-visible:outline-red-500">
-        <div className="relative aspect-square bg-white flex items-center justify-center p-3">
-          {hasPhoto ? <img src={item.image} alt={item.name} loading="lazy" referrerPolicy="no-referrer" onError={() => setImageFailed(true)} className="product-image max-w-full max-h-full object-contain" /> : <div className="flex flex-col items-center justify-center text-center text-zinc-400 px-3"><ImageIcon className="h-12 w-12 mb-1"/><span className="text-xs font-semibold">Ask for product photo</span></div>}
-          {item.inStock ? <span className="absolute top-2 left-2 rounded bg-green-600 px-2 py-1 text-[10px] md:text-xs font-bold text-white">IN STOCK</span> : item.outOfStock ? <span className="absolute top-2 left-2 rounded bg-zinc-800 px-2 py-1 text-[10px] md:text-xs font-bold text-white">OUT OF STOCK</span> : saving > 0 ? <span className="absolute top-2 left-2 rounded bg-red-600 px-2 py-1 text-[10px] md:text-xs font-bold text-white">SAVE KSh {saving.toLocaleString("en-KE")}</span> : null}
-          {pct > 0 && <span className="absolute top-2 right-2 rounded-full bg-red-600 px-2 py-1 text-[10px] md:text-xs font-black text-white">-{pct}%</span>}
-          {item.inStock && hasPhoto && <span className="absolute bottom-1 right-1 bg-white/90 rounded px-1.5 text-[9px] font-semibold text-zinc-700">{item.credit?.kind || "Reference photo"}</span>}
+        <div className="relative aspect-[3/4] bg-zinc-50 flex items-center justify-center overflow-hidden">
+          {hasPhoto ? <img src={item.image} alt={item.name} loading="lazy" referrerPolicy="no-referrer" onError={() => setImageFailed(true)} className="product-image w-full h-full object-cover" /> : <div className="flex flex-col items-center justify-center text-center text-zinc-400 px-3"><ImageIcon className="h-12 w-12 mb-1"/><span className="text-xs font-semibold">Ask for product photo</span></div>}
         </div>
-        <div className="flex flex-1 flex-col p-3 md:p-4 gap-1.5">
-          <p className="text-[10px] md:text-[11px] font-bold uppercase tracking-wide text-zinc-400">{categoryOf(item)}</p>
-          <h3 className="text-sm md:text-base font-semibold leading-snug break-words line-clamp-2">{item.name}</h3>
-          {item.inStock && item.specs?.length ? <p className="text-xs text-zinc-500">{item.specs.join(" • ")}</p> : null}
-          <div className="mt-auto pt-1">
-            {saving > 0 && <p className="text-xs md:text-sm text-zinc-400 line-through">{item.oldPrice}</p>}
-            <p className="text-base md:text-xl font-black text-red-600 break-words">{item.price}</p>
-            <span className="mt-2 flex items-center justify-center gap-1.5 rounded-lg bg-green-600 group-hover:bg-green-700 px-2 py-2 text-xs md:text-sm font-bold text-white"><MessageCircle size={16} />{item.outOfStock ? "Ask availability" : "Order on WhatsApp"}</span>
+        <div className="flex flex-1 flex-col pt-2 pb-1 gap-1">
+          <p className="text-[10px] font-bold uppercase tracking-wide text-zinc-400">{categoryOf(item)}</p>
+          <div className="flex items-center gap-1.5 min-w-0">
+            {pct > 0 && <span className="shrink-0 rounded-sm bg-rose-50 px-1.5 py-0.5 text-[11px] font-black text-red-600">-{pct}%</span>}
+            <h3 className="text-[13px] md:text-sm font-medium leading-snug truncate">{item.name}</h3>
           </div>
+          {item.inStock && item.specs?.length ? <p className="text-[11px] text-zinc-500 truncate">{item.specs.join(" • ")}</p> : null}
+          <div className="mt-auto pt-1 flex items-center justify-between gap-2">
+            <p className={`text-base md:text-lg font-black break-words ${saving > 0 ? "text-red-600" : "text-zinc-900"}`}>{item.price}</p>
+            <span className={`shrink-0 text-[10px] md:text-[11px] font-bold ${item.outOfStock ? "text-zinc-400" : "text-green-600"}`}>{item.outOfStock ? "Out of stock" : item.inStock ? "In stock" : ""}</span>
+          </div>
+          <span className="mt-1.5 flex items-center justify-center gap-1.5 rounded-full bg-green-600 group-hover:bg-green-700 px-2 py-1.5 text-xs font-bold text-white"><MessageCircle size={14} />{item.outOfStock ? "Ask availability" : "Order on WhatsApp"}</span>
         </div>
       </a>
       {item.credit && hasPhoto && <p className="px-3 pb-2 text-[10px] leading-tight text-zinc-500 break-words"><a className="underline" href={item.credit.url} target="_blank" rel="noopener noreferrer">{item.credit.author || "Wikimedia Commons"}</a> · {item.credit.licenseUrl ? <a className="underline" href={item.credit.licenseUrl} target="_blank" rel="noopener noreferrer">{item.credit.license}</a> : item.credit.license}</p>}
