@@ -113,6 +113,21 @@ export default function Home() {
   const pickDepartment = (name: string) => { selectDepartment(name); goToProducts(); };
   const pickCategory = (deptName: string, cat: string) => { setDepartment(deptName); setCategory(cat); setExpanded([]); setProductsOpen(false); goToProducts(); };
   const pickDeptFromMenu = (name: string) => { selectDepartment(name); setProductsOpen(false); goToProducts(); };
+  // Close the Products dropdown when clicking anywhere outside it (or pressing Escape).
+  useEffect(() => {
+    if (!productsOpen) return;
+    const onPointerDown = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target && !target.closest("[data-products-menu]")) setProductsOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") setProductsOpen(false); };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [productsOpen]);
   const departmentTiles = departments.map((entry) => {
     const items = activeCatalog.filter((item) => entry.categories.includes(categoryOf(item)));
     return { name: entry.name, count: items.length, image: items.find((item) => item.image)?.image || "" };
@@ -138,7 +153,7 @@ export default function Home() {
           </div>
           <div className="hidden xl:flex items-center gap-6 font-bold text-base shrink-0 text-white">
             <a href="#" className="text-red-500">Home</a>
-            <div className="relative">
+            <div className="relative" data-products-menu>
               <button type="button" onClick={() => setProductsOpen(!productsOpen)} aria-expanded={productsOpen} className="hover:text-red-400 flex items-center gap-1">
                 Products <span className="text-xs">▾</span>
               </button>
