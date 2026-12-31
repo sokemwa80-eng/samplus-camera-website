@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #000000;
-  --foreground: #ffffff;
+  --background: #f4f4f5;
+  --foreground: #18181b;
 }
 
 html,
@@ -10,8 +10,8 @@ body {
   width: 100%;
   max-width: 100%;
   overflow-x: hidden;
-  background: #000000;
-  color: #ffffff;
+  background: #f4f4f5;
+  color: #18181b;
   scroll-behavior: smooth;
 }
 
@@ -37,14 +37,14 @@ main {
   overflow-x: hidden;
 }
 
-/* Product card animation */
+/* Product card animation (light, Shein-style) */
 .product-card {
   transition: all 0.35s ease;
 }
 
 .product-card:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 20px 40px rgba(255, 0, 0, 0.2);
+  transform: translateY(-4px);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.12);
 }
 
 .product-image {
@@ -52,7 +52,7 @@ main {
 }
 
 .product-card:hover .product-image {
-  transform: scale(1.08);
+  transform: scale(1.05);
 }
 
 .section-title {

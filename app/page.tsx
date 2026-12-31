@@ -31,6 +31,7 @@ const categories = [...known, ...new Set([...catalog, ...stockCatalog].map(categ
 const priceNumber = (price: string) => Number(price.replace(/[^\d]/g, ""));
 const savings = (item: CatalogProduct) => item.oldPrice ? Math.max(0, priceNumber(item.oldPrice) - priceNumber(item.price)) : 0;
 const hotDeals = catalog.filter((item) => !item.outOfStock && savings(item) > 0);
+const discountPct = (item: CatalogProduct) => item.oldPrice && priceNumber(item.oldPrice) > 0 ? Math.round((savings(item) / priceNumber(item.oldPrice)) * 100) : 0;
 const grid = "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-5";
 
 function ProductCard({ item }: { item: CatalogProduct }) {
@@ -39,26 +40,29 @@ function ProductCard({ item }: { item: CatalogProduct }) {
   const imageLink = item.image && !item.inStock ? `\n\nProduct Image:\n${new URL(item.image, "https://shop.sampluscamera.com").href}` : "";
   const message = encodeURIComponent(`Hello Samplus Camera,\n\nI am interested in this product:\n\n${item.name}\n\nPrice: ${item.price}${imageLink}`);
   const saving = savings(item);
+  const pct = discountPct(item);
   return (
-    <article className="h-full min-w-0 flex flex-col overflow-hidden rounded-xl border border-zinc-700 bg-zinc-950 transition hover:border-red-500">
+    <article className="product-card h-full min-w-0 flex flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white text-zinc-900 shadow-sm transition hover:border-red-500 hover:shadow-lg">
       <a href={`https://wa.me/254720082614?text=${message}`} target="_blank" rel="noopener noreferrer"
         className="group flex flex-1 min-w-0 flex-col focus-visible:outline-2 focus-visible:outline-red-500">
-        <div className="relative aspect-[4/3] bg-white flex items-center justify-center p-3">
-          {hasPhoto ? <img src={item.image} alt={item.name} loading="lazy" referrerPolicy="no-referrer" onError={() => setImageFailed(true)} className="max-w-full max-h-full object-contain" /> : <div className="flex flex-col items-center justify-center text-center text-zinc-500 px-3"><ImageIcon className="h-12 w-12 mb-1"/><span className="text-xs font-semibold">Ask for product photo</span></div>}
-          {item.inStock ? <span className="absolute top-2 left-2 rounded bg-green-700 px-2 py-1 text-[10px] md:text-xs font-bold">IN STOCK</span> : item.outOfStock ? <span className="absolute top-2 left-2 rounded bg-zinc-900 px-2 py-1 text-[10px] md:text-xs font-bold">OUT OF STOCK</span> : saving > 0 ? <span className="absolute top-2 left-2 rounded bg-red-600 px-2 py-1 text-[10px] md:text-xs font-bold">SAVE KSh {saving.toLocaleString("en-KE")}</span> : null}
+        <div className="relative aspect-square bg-white flex items-center justify-center p-3">
+          {hasPhoto ? <img src={item.image} alt={item.name} loading="lazy" referrerPolicy="no-referrer" onError={() => setImageFailed(true)} className="product-image max-w-full max-h-full object-contain" /> : <div className="flex flex-col items-center justify-center text-center text-zinc-400 px-3"><ImageIcon className="h-12 w-12 mb-1"/><span className="text-xs font-semibold">Ask for product photo</span></div>}
+          {item.inStock ? <span className="absolute top-2 left-2 rounded bg-green-600 px-2 py-1 text-[10px] md:text-xs font-bold text-white">IN STOCK</span> : item.outOfStock ? <span className="absolute top-2 left-2 rounded bg-zinc-800 px-2 py-1 text-[10px] md:text-xs font-bold text-white">OUT OF STOCK</span> : saving > 0 ? <span className="absolute top-2 left-2 rounded bg-red-600 px-2 py-1 text-[10px] md:text-xs font-bold text-white">SAVE KSh {saving.toLocaleString("en-KE")}</span> : null}
+          {pct > 0 && <span className="absolute top-2 right-2 rounded-full bg-red-600 px-2 py-1 text-[10px] md:text-xs font-black text-white">-{pct}%</span>}
           {item.inStock && hasPhoto && <span className="absolute bottom-1 right-1 bg-white/90 rounded px-1.5 text-[9px] font-semibold text-zinc-700">{item.credit?.kind || "Reference photo"}</span>}
         </div>
-        <div className="flex flex-1 flex-col p-3 md:p-4 gap-2">
-          <h3 className="text-sm md:text-base font-bold leading-snug break-words">{item.name}</h3>
-          {item.inStock && item.specs?.length ? <p className="text-xs text-zinc-300">{item.specs.join(" • ")}</p> : null}
-          <div className="mt-auto">
+        <div className="flex flex-1 flex-col p-3 md:p-4 gap-1.5">
+          <p className="text-[10px] md:text-[11px] font-bold uppercase tracking-wide text-zinc-400">{categoryOf(item)}</p>
+          <h3 className="text-sm md:text-base font-semibold leading-snug break-words line-clamp-2">{item.name}</h3>
+          {item.inStock && item.specs?.length ? <p className="text-xs text-zinc-500">{item.specs.join(" • ")}</p> : null}
+          <div className="mt-auto pt-1">
             {saving > 0 && <p className="text-xs md:text-sm text-zinc-400 line-through">{item.oldPrice}</p>}
-            <p className="text-base md:text-xl font-black text-red-400 break-words">{item.price}</p>
-            <span className="mt-2 flex items-center justify-center rounded-lg bg-green-700 group-hover:bg-green-600 px-2 py-2 text-xs md:text-sm font-bold">{item.outOfStock ? "Ask availability" : "Enquire on WhatsApp"}</span>
+            <p className="text-base md:text-xl font-black text-red-600 break-words">{item.price}</p>
+            <span className="mt-2 flex items-center justify-center gap-1.5 rounded-lg bg-green-600 group-hover:bg-green-700 px-2 py-2 text-xs md:text-sm font-bold text-white"><MessageCircle size={16} />{item.outOfStock ? "Ask availability" : "Order on WhatsApp"}</span>
           </div>
         </div>
       </a>
-      {item.credit && hasPhoto && <p className="px-3 pb-2 text-[10px] leading-tight text-zinc-400 break-words"><a className="underline" href={item.credit.url} target="_blank" rel="noopener noreferrer">{item.credit.author || "Wikimedia Commons"}</a> · {item.credit.licenseUrl ? <a className="underline" href={item.credit.licenseUrl} target="_blank" rel="noopener noreferrer">{item.credit.license}</a> : item.credit.license}</p>}
+      {item.credit && hasPhoto && <p className="px-3 pb-2 text-[10px] leading-tight text-zinc-500 break-words"><a className="underline" href={item.credit.url} target="_blank" rel="noopener noreferrer">{item.credit.author || "Wikimedia Commons"}</a> · {item.credit.licenseUrl ? <a className="underline" href={item.credit.licenseUrl} target="_blank" rel="noopener noreferrer">{item.credit.license}</a> : item.credit.license}</p>}
     </article>
   );
 }
@@ -93,58 +97,64 @@ export default function Home() {
   const selectDepartment = (name: string) => { setDepartment(name); setCategory("All"); setExpanded([]); };
   const clearFilters = () => { selectDepartment("All"); setQuery(""); setSort("featured"); setAvailableOnly(false); };
   const selectCatalogue = (mode: "stock" | "full") => { setCatalogueMode(mode); clearFilters(); setShowDeals(false); };
+  const activeDeals = activeCatalog.filter((item) => !item.outOfStock && savings(item) > 0);
+  const goToProducts = () => { document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); };
+  const pickDepartment = (name: string) => { selectDepartment(name); goToProducts(); };
+  const departmentTiles = departments.map((entry) => {
+    const items = activeCatalog.filter((item) => entry.categories.includes(categoryOf(item)));
+    return { name: entry.name, count: items.length, image: items.find((item) => item.image)?.image || "" };
+  }).filter((tile) => tile.count > 0);
   return (
-    <main className="min-h-screen bg-black text-white overflow-x-hidden w-full max-w-full">
+    <main className="min-h-screen bg-[#f4f4f5] text-zinc-900 overflow-x-hidden w-full max-w-full">
 
-      {/* NAVBAR */}
-      <nav className="sticky top-0 z-50 bg-black/95 border-b border-red-600">
-        <div className="max-w-screen-2xl mx-auto px-4 md:px-8 py-4 flex items-center justify-between gap-4">
+      {/* PROMO STRIP */}
+      <div className="bg-red-600 text-white text-center px-3 py-2">
+        <p className="text-sm md:text-base font-black uppercase tracking-wide">🔥 Hot Deals — Free delivery in Nairobi on selected items • New stock every week</p>
+        <p className="text-[11px] md:text-sm font-semibold">📍 Simara Mall (Former Tuskys), Opposite Kenya National Archives, Tom Mboya Street, Nairobi CBD | 4th Floor, Room F64</p>
+      </div>
 
-          <a href="#" className="flex items-center gap-3 whitespace-nowrap">
-            <Camera className="text-red-600 w-7 h-7 md:w-8 md:h-8" />
-
-            <span className="text-base sm:text-xl lg:text-4xl font-black whitespace-nowrap">
-              <span className="text-red-600">SAMPLUS</span>{" "}
-              <span className="text-white">CAMERA</span>
-            </span>
+      {/* HEADER */}
+      <header className="sticky top-0 z-50 bg-black border-b border-zinc-800 shadow-sm">
+        <div className="max-w-screen-2xl mx-auto px-3 md:px-8 py-3 flex items-center gap-3 md:gap-6">
+          <a href="#" className="flex items-center gap-2 whitespace-nowrap shrink-0">
+            <img src="/images/samplus-logo-gold-trim.png" alt="Samplus Camera" style={{ height: 56, width: "auto" }} className="object-contain" />
           </a>
-
-          <div className="hidden lg:flex items-center gap-7 font-bold text-lg">
-            <a href="#" className="text-red-500">
-              Home
-            </a>
-
-            <a href="#products">Products</a>
-            <a href="#about">About</a>
-            <a href="#contact">Contact</a>
+          <div className="flex-1 min-w-0">
+            <label htmlFor="product-search" className="sr-only">Search products</label>
+            <input id="product-search" type="search" placeholder="Search cameras, drones, lenses… Try Canon R5, DJI or iPhone" value={query} onChange={(event) => setQuery(event.target.value)} onFocus={goToProducts} className="w-full rounded-full border-2 border-zinc-900 bg-white px-4 py-2 md:py-2.5 text-sm md:text-base text-zinc-900 placeholder:text-zinc-400 focus:border-red-600 focus:outline-none" />
           </div>
-
+          <div className="hidden xl:flex items-center gap-6 font-bold text-base shrink-0 text-white">
+            <a href="#" className="text-red-500">Home</a>
+            <a href="#products" className="hover:text-red-400">Products</a>
+            <a href="#about" className="hover:text-red-400">About</a>
+            <a href="#contact" className="hover:text-red-400">Contact</a>
+          </div>
           <a
             href="https://wa.me/254720082614"
             target="_blank"
             rel="noopener noreferrer"
-            className="bg-red-600 hover:bg-red-700 px-3 md:px-6 py-2 md:py-3 rounded-2xl font-bold flex items-center gap-2 whitespace-nowrap text-sm md:text-base"
+            className="bg-green-600 hover:bg-green-700 text-white px-3 md:px-5 py-2 md:py-2.5 rounded-full font-bold flex items-center gap-2 whitespace-nowrap text-sm md:text-base shrink-0"
           >
-            <MessageCircle size={22} />
+            <MessageCircle size={20} />
             WhatsApp
           </a>
-
         </div>
-      </nav>
-
-      {/* LOCATION */}
-      <div className="bg-red-600 text-white text-center py-2 text-sm md:text-lg font-bold">
-        📍 Simara Mall (Former Tuskys), Opposite Kenya National Archives, Tom Mboya Street, Nairobi CBD | 4th Floor, Room F64
-      </div>
+        {/* CATEGORY NAV STRIP */}
+        <nav className="border-t border-zinc-800" aria-label="Product departments">
+          <div className="max-w-screen-2xl mx-auto px-3 md:px-8 flex gap-1 md:gap-2 overflow-x-auto scrollbar-hide py-2">
+            {["All", ...departments.filter((entry) => activeCatalog.some((item) => entry.categories.includes(categoryOf(item)))).map((entry) => entry.name)].map((name) => (
+              <a key={name} href="#products" onClick={() => selectDepartment(name)} aria-pressed={department === name} className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs md:text-sm font-bold transition ${department === name ? "bg-white text-zinc-900" : "text-white hover:bg-zinc-800 hover:text-red-400"}`}>{name === "All" ? "All Products" : name}</a>
+            ))}
+          </div>
+        </nav>
+      </header>
 
       {/* JIJI BANNER */}
-      <div className="bg-black border-b border-red-600 py-3">
+      <div className="bg-white border-b border-zinc-200 py-3">
         <div className="max-w-screen-2xl mx-auto flex items-center justify-center gap-4 px-4">
-
-          <span className="text-white font-extrabold uppercase text-sm md:text-xl">
+          <span className="text-zinc-900 font-extrabold uppercase text-sm md:text-xl">
             SHOP IN OUR STORE ON
           </span>
-
           <a
             href="https://jiji.co.ke/shop/sampluscamera"
             target="_blank"
@@ -153,113 +163,145 @@ export default function Home() {
           >
             JIJI.CO.KE
           </a>
-
         </div>
       </div>
 
       {/* HERO */}
-      <section className="relative min-h-[120px] md:min-h-[300px] overflow-hidden">
-
-        <img
-          src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32"
-          alt="Camera"
-          className="absolute inset-0 w-full h-full object-cover opacity-60"
-        />
-
-        <div className="absolute inset-0 bg-gradient-to-r from-black via-black/90 to-black/30" />
-
-        <div className="relative z-10 max-w-screen-2xl mx-auto px-4 md:px-6 w-full">
-          <div className="w-full">
-
-            <h1 className="hidden md:block text-8xl font-black leading-none mb-6 mt-0 text-center w-full">
-              <span className="text-red-600">SAMPLUS</span>{" "}
-              <span className="text-white">CAMERA</span>
-            </h1>
-
-            <p className="text-base md:text-2xl text-gray-300 leading-7 md:leading-8 max-w-8xl mx-auto text-center">
-              Professional Cameras, Video Equipment, Drones, Audio Gear,
-              Livestreaming Equipment and Accessories. We provide high-quality
-              products for photographers, videographers, content creators,
-              journalists and businesses. Whether you are capturing memories,
-              producing content, or growing your brand, Samplus Camera has the
-              right equipment to bring your vision to life.
-            </p>
-
-            <div className="flex flex-col md:flex-row gap-3 md:gap-5 mt-4 md:mt-0">
-
-              <a
-                href="#products"
-                className="bg-red-600 hover:bg-red-700 px-5 md:px-10 py-3 md:py-5 rounded-2xl font-bold text-base md:text-xl flex items-center justify-center gap-3 transition whitespace-nowrap"
-              >
-                <ShoppingBag size={24} />
-                Shop Products
-              </a>
-
-              <a
-                href="https://wa.me/254720082614"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hidden md:flex border border-white/30 hover:bg-white hover:text-black px-5 md:px-10 py-3 md:py-5 rounded-2xl font-bold text-base md:text-xl items-center justify-center gap-3 transition whitespace-nowrap"
-              >
-                <MessageCircle size={24} />
-                Chat on WhatsApp
-              </a>
-
+      <section className="mx-auto max-w-screen-2xl px-3 md:px-8 pt-4 md:pt-6">
+        <div className="grid gap-3 md:gap-4 lg:grid-cols-3">
+          <div className="relative overflow-hidden rounded-2xl lg:col-span-2 min-h-[260px] md:min-h-[340px]">
+            <img
+              src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32"
+              alt="Camera"
+              className="absolute inset-0 w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/60 to-black/20" />
+            <div className="relative z-10 flex h-full flex-col justify-center p-5 md:p-10 max-w-2xl">
+              <p className="mb-2 inline-block w-fit rounded-full bg-red-600 px-3 py-1 text-[11px] md:text-xs font-black uppercase tracking-widest text-white">Sale • Up to great savings</p>
+              <h1 className="text-3xl md:text-6xl font-black leading-none text-white">
+                HOT DEALS — <span className="text-red-500">Cameras, Drones &amp; More</span>
+              </h1>
+              <p className="mt-3 text-sm md:text-lg text-zinc-200 leading-6 md:leading-7">
+                Professional Cameras, Video Equipment, Drones, Audio Gear,
+                Livestreaming Equipment and Accessories. We provide high-quality
+                products for photographers, videographers, content creators,
+                journalists and businesses. Whether you are capturing memories,
+                producing content, or growing your brand, Samplus Camera has the
+                right equipment to bring your vision to life.
+              </p>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <a
+                  href="#products"
+                  className="bg-red-600 hover:bg-red-700 text-white px-6 md:px-8 py-3 rounded-full font-bold text-base md:text-lg flex items-center justify-center gap-2 transition whitespace-nowrap"
+                >
+                  <ShoppingBag size={22} />
+                  Shop Now
+                </a>
+                <a
+                  href="https://wa.me/254720082614"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hidden md:flex bg-white text-zinc-900 hover:bg-zinc-100 px-6 md:px-8 py-3 rounded-full font-bold text-base md:text-lg items-center justify-center gap-2 transition whitespace-nowrap"
+                >
+                  <MessageCircle size={22} />
+                  Chat on WhatsApp
+                </a>
+              </div>
             </div>
-
           </div>
+          <div className="grid grid-cols-2 lg:grid-cols-1 gap-3 md:gap-4">
+            <a href="#products" onClick={() => pickDepartment("Drones")} className="group relative overflow-hidden rounded-2xl bg-zinc-900 min-h-[120px] lg:min-h-0">
+              <div className="relative z-10 flex h-full flex-col justify-center p-4 md:p-5">
+                <p className="text-[11px] font-black uppercase tracking-widest text-red-400">Fly More Combos</p>
+                <p className="text-lg md:text-2xl font-black text-white leading-tight">Drones on Offer</p>
+                <span className="mt-2 w-fit rounded-full bg-white px-3 py-1 text-xs font-bold text-zinc-900 group-hover:bg-red-600 group-hover:text-white transition">Shop Drones →</span>
+              </div>
+            </a>
+            <a href="#deals" className="group relative overflow-hidden rounded-2xl bg-red-600 min-h-[120px] lg:min-h-0">
+              <div className="relative z-10 flex h-full flex-col justify-center p-4 md:p-5">
+                <p className="text-[11px] font-black uppercase tracking-widest text-red-200">Limited Time</p>
+                <p className="text-lg md:text-2xl font-black text-white leading-tight">Flash Deals</p>
+                <span className="mt-2 w-fit rounded-full bg-white px-3 py-1 text-xs font-bold text-red-600 group-hover:bg-zinc-900 group-hover:text-white transition">See Deals →</span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* SHOP BY CATEGORY */}
+      <section className="mx-auto max-w-screen-2xl px-3 md:px-8 pt-8 md:pt-10" aria-label="Shop by category">
+        <div className="mb-4 flex items-end justify-between gap-3">
+          <h2 className="text-2xl md:text-4xl font-black">Shop by Category</h2>
+          <a href="#products" className="text-sm font-bold text-red-600 hover:underline whitespace-nowrap">View all →</a>
+        </div>
+        <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-9 gap-3 md:gap-4">
+          {departmentTiles.map((tile) => (
+            <a key={tile.name} href="#products" onClick={() => pickDepartment(tile.name)} className="group overflow-hidden rounded-xl border border-zinc-200 bg-white text-center shadow-sm transition hover:border-red-500 hover:shadow-md">
+              <div className="flex aspect-square items-center justify-center bg-white p-2">
+                {tile.image ? <img src={tile.image} alt={tile.name} loading="lazy" referrerPolicy="no-referrer" className="max-h-full max-w-full object-contain transition group-hover:scale-105" /> : <Camera className="h-10 w-10 text-zinc-300" />}
+              </div>
+              <div className="px-2 pb-3">
+                <p className="text-xs md:text-sm font-bold leading-tight">{tile.name}</p>
+                <p className="text-[11px] text-zinc-500">{tile.count} {tile.count === 1 ? "product" : "products"}</p>
+              </div>
+            </a>
+          ))}
         </div>
       </section>
 
       {/* PRODUCTS */}
       <section id="products" className="mx-auto max-w-screen-2xl scroll-mt-24 px-3 md:px-8 py-8 md:py-12">
         <div className="mb-5">
-          <p className="text-xs font-black uppercase tracking-widest text-red-400">Shop by department</p>
+          <p className="text-xs font-black uppercase tracking-widest text-red-600">Shop by department</p>
           <h2 className="text-3xl md:text-5xl font-black">Explore our products</h2>
-          <p className="mt-2 text-zinc-400">Find the gear you need by category, brand or model.</p>
+          <p className="mt-2 text-zinc-600">Find the gear you need by category, brand or model.</p>
           <div className="mt-5 flex flex-wrap gap-2" aria-label="Product catalogue">
-            <button type="button" aria-pressed={catalogueMode === "stock"} onClick={() => selectCatalogue("stock")} className={`rounded-xl border px-4 py-3 font-black ${catalogueMode === "stock" ? "bg-green-700 border-green-600" : "border-zinc-600 hover:border-green-500"}`}>In Stock Now</button>
-            <button type="button" aria-pressed={catalogueMode === "full"} onClick={() => selectCatalogue("full")} className={`rounded-xl border px-4 py-3 font-black ${catalogueMode === "full" ? "bg-red-600 border-red-600" : "border-zinc-600 hover:border-red-500"}`}>Full Catalogue</button>
+            <button type="button" aria-pressed={catalogueMode === "stock"} onClick={() => selectCatalogue("stock")} className={`rounded-xl border px-4 py-3 font-black ${catalogueMode === "stock" ? "bg-green-600 border-green-600 text-white" : "bg-white border-zinc-300 text-zinc-900 hover:border-green-500"}`}>In Stock Now</button>
+            <button type="button" aria-pressed={catalogueMode === "full"} onClick={() => selectCatalogue("full")} className={`rounded-xl border px-4 py-3 font-black ${catalogueMode === "full" ? "bg-red-600 border-red-600 text-white" : "bg-white border-zinc-300 text-zinc-900 hover:border-red-500"}`}>Full Catalogue</button>
           </div>
-          <p className="mt-3 text-sm text-zinc-300">{catalogueMode === "stock" ? "Stock checked 29 December 2026. Confirm availability before ordering. Reference images may differ from actual colour, condition or kit contents." : "Browse our original catalogue. Contact us to confirm current availability and price."}</p>
+          <p className="mt-3 text-sm text-zinc-600">{catalogueMode === "stock" ? "Stock checked 29 December 2026. Confirm availability before ordering. Reference images may differ from actual colour, condition or kit contents." : "Browse our original catalogue. Contact us to confirm current availability and price."}</p>
         </div>
-        <div className="rounded-2xl border border-zinc-700 bg-zinc-900 p-3 md:p-5 mb-7">
-          <label htmlFor="product-search" className="text-sm font-bold block mb-2">Search products</label>
-          <input id="product-search" type="search" placeholder="Try Canon R5, DJI or iPhone…" value={query} onChange={(event) => setQuery(event.target.value)} className="w-full rounded-lg border border-zinc-500 bg-black px-4 py-3 text-white text-base focus:border-red-500 focus:outline-none" />
+        <div className="rounded-2xl border border-zinc-200 bg-white p-3 md:p-5 mb-7 shadow-sm">
           <div className="mt-4 flex flex-wrap gap-2" aria-label="Product departments">
             {["All", ...departments.filter((entry) => activeCatalog.some((item) => entry.categories.includes(categoryOf(item)))).map((entry) => entry.name)].map((name) => (
-              <button key={name} type="button" aria-pressed={department === name} onClick={() => selectDepartment(name)} className={`rounded-full border px-3 py-2 text-xs md:text-sm font-bold transition ${department === name ? "border-red-600 bg-red-600" : "border-zinc-600 bg-black hover:border-red-500"}`}>{name === "All" ? "All products" : name}</button>
+              <button key={name} type="button" aria-pressed={department === name} onClick={() => selectDepartment(name)} className={`rounded-full border px-3 py-2 text-xs md:text-sm font-bold transition ${department === name ? "border-red-600 bg-red-600 text-white" : "border-zinc-300 bg-white text-zinc-800 hover:border-red-500"}`}>{name === "All" ? "All products" : name}</button>
             ))}
           </div>
           <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 items-end">
-            <label className="block text-xs text-zinc-300 font-semibold">Category
-              <select value={category} onChange={(event) => setCategory(event.target.value)} className="mt-1 w-full rounded-lg border border-zinc-600 bg-black p-2.5 text-sm text-white">
+            <label className="block text-xs text-zinc-600 font-semibold">Category
+              <select value={category} onChange={(event) => setCategory(event.target.value)} className="mt-1 w-full rounded-lg border border-zinc-300 bg-white p-2.5 text-sm text-zinc-900">
                 <option value="All">All categories</option>
                 {visibleCategories.filter((name) => activeCatalog.some((item) => categoryOf(item) === name)).map((name) => <option key={name} value={name}>{name}</option>)}
               </select>
             </label>
-            <label className="block text-xs text-zinc-300 font-semibold">Sort products
-              <select value={sort} onChange={(event) => setSort(event.target.value)} className="mt-1 w-full rounded-lg border border-zinc-600 bg-black p-2.5 text-sm text-white">
+            <label className="block text-xs text-zinc-600 font-semibold">Sort products
+              <select value={sort} onChange={(event) => setSort(event.target.value)} className="mt-1 w-full rounded-lg border border-zinc-300 bg-white p-2.5 text-sm text-zinc-900">
                 <option value="featured">Featured first</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name: A–Z</option>
               </select>
             </label>
             {catalogueMode === "full" && <label className="flex items-center gap-2 py-2 text-sm font-semibold"><input type="checkbox" checked={availableOnly} onChange={(event) => setAvailableOnly(event.target.checked)} className="accent-red-600 w-4 h-4" /> Hide items marked out of stock</label>}
           </div>
           <div className="mt-4 flex items-center justify-between gap-2 text-sm">
-            <p aria-live="polite" className="text-zinc-300">{matching.length} {matching.length === 1 ? "product" : "products"} found</p>
-            {!browsing && <button type="button" onClick={clearFilters} className="text-red-400 hover:underline font-bold">Clear filters</button>}
+            <p aria-live="polite" className="text-zinc-600">{matching.length} {matching.length === 1 ? "product" : "products"} found</p>
+            {!browsing && <button type="button" onClick={clearFilters} className="text-red-600 hover:underline font-bold">Clear filters</button>}
           </div>
         </div>
-        {catalogueMode === "full" && browsing && hotDeals.length > 0 && (
-          <div className="mb-10 pb-5 border-b border-zinc-800">
+        {browsing && activeDeals.length > 0 && (
+          <div id="deals" className="mb-10 pb-5 border-b border-zinc-200 scroll-mt-32">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-              <div><p className="text-xs font-black tracking-widest text-red-400 uppercase">Special offers</p><h2 className="text-2xl md:text-4xl font-black">🔥 Hot Deals</h2></div>
-              <button type="button" onClick={() => setShowDeals(!showDeals)} className="rounded-lg border border-red-600 px-4 py-2 text-sm font-bold hover:bg-red-600" aria-expanded={showDeals}>{showDeals ? "Show fewer deals" : `View all ${hotDeals.length} deals`}</button>
+              <div><p className="text-xs font-black tracking-widest text-red-600 uppercase">Limited time • While stock lasts</p><h2 className="text-2xl md:text-4xl font-black">🔥 Flash Deals</h2></div>
+              <button type="button" onClick={() => setShowDeals(!showDeals)} className="rounded-full border border-red-600 px-4 py-2 text-sm font-bold text-red-600 hover:bg-red-600 hover:text-white" aria-expanded={showDeals}>{showDeals ? "Show fewer deals" : `View all ${activeDeals.length} deals`}</button>
             </div>
-            <div className={grid}>{(showDeals ? hotDeals : hotDeals.slice(0, 5)).map((item, index) => <ProductCard key={`${item.name}-${item.price}-${index}`} item={item} />)}</div>
+            {showDeals ? (
+              <div className={grid}>{activeDeals.map((item, index) => <ProductCard key={`${item.name}-${item.price}-${index}`} item={item} />)}</div>
+            ) : (
+              <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide md:grid md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 md:overflow-visible">
+                {activeDeals.slice(0, 5).map((item, index) => <div key={`${item.name}-${item.price}-${index}`} className="min-w-[220px] max-w-[220px] md:min-w-0 md:max-w-none"><ProductCard item={item} /></div>)}
+              </div>
+            )}
           </div>
         )}
-        {matching.length === 0 ? <div className="rounded-xl border border-zinc-700 p-8 text-center"><h3 className="font-bold text-xl">No matching products</h3><p className="mt-2 text-zinc-400">Try another model or clear your filters.</p><button type="button" onClick={clearFilters} className="mt-4 rounded-lg bg-red-600 px-4 py-2 font-bold">Show all products</button></div> : sort !== "featured" ? (
+        {matching.length === 0 ? <div className="rounded-xl border border-zinc-200 bg-white p-8 text-center"><h3 className="font-bold text-xl">No matching products</h3><p className="mt-2 text-zinc-500">Try another model or clear your filters.</p><button type="button" onClick={clearFilters} className="mt-4 rounded-lg bg-red-600 px-4 py-2 font-bold text-white">Show all products</button></div> : sort !== "featured" ? (
           <div className={grid}>{filtered.map((item, index) => <ProductCard key={`${item.name}-${item.price}-${index}`} item={item} />)}</div>
         ) : visibleCategories.map((name) => {
           const items = filtered.filter((item) => categoryOf(item) === name);
@@ -267,9 +309,9 @@ export default function Home() {
           const isExpanded = expanded.includes(name) || !browsing;
           return (
             <div key={name} className="mb-10">
-              <div className="mb-4 pb-3 border-b border-zinc-800 flex flex-wrap justify-between items-end gap-2">
-                <div><h3 className="text-xl md:text-3xl font-black">{name}</h3><p className="text-sm text-zinc-400 mt-1">{items.length} {items.length === 1 ? "product" : "products"}</p></div>
-                {browsing && items.length > 5 && <button type="button" aria-expanded={isExpanded} onClick={() => setExpanded((current) => isExpanded ? current.filter((entry) => entry !== name) : [...current, name])} className="rounded-lg border border-red-600 px-3 py-2 text-sm text-red-300 hover:bg-red-600 hover:text-white font-bold">{isExpanded ? "Show fewer" : `View all ${items.length}`}</button>}
+              <div className="mb-4 pb-3 border-b border-zinc-200 flex flex-wrap justify-between items-end gap-2">
+                <div><h3 className="text-xl md:text-3xl font-black">{name}</h3><p className="text-sm text-zinc-500 mt-1">{items.length} {items.length === 1 ? "product" : "products"}</p></div>
+                {browsing && items.length > 5 && <button type="button" aria-expanded={isExpanded} onClick={() => setExpanded((current) => isExpanded ? current.filter((entry) => entry !== name) : [...current, name])} className="rounded-lg border border-red-600 px-3 py-2 text-sm text-red-600 hover:bg-red-600 hover:text-white font-bold">{isExpanded ? "Show fewer" : `View all ${items.length}`}</button>}
               </div>
               <div className={grid}>{(isExpanded ? items : items.slice(0, 5)).map((item, index) => <ProductCard key={`${item.name}-${item.price}-${index}`} item={item} />)}</div>
             </div>
@@ -280,7 +322,7 @@ export default function Home() {
       {/* ABOUT */}
       <section
         id="about"
-        className="py-20 px-6 bg-black border-t border-red-600"
+        className="py-20 px-6 bg-white border-t border-zinc-200"
       >
 
         <div className="w-full">
@@ -291,7 +333,7 @@ export default function Home() {
 
           <div className="w-20 h-1 bg-red-600 mb-8 mx-auto" />
 
-          <p className="text-base md:text-xl text-gray-300 leading-7 md:leading-8 max-w-5xl mx-auto text-center">
+          <p className="text-base md:text-xl text-zinc-600 leading-7 md:leading-8 max-w-5xl mx-auto text-center">
             At Samplus Camera, we are passionate about empowering creators,
             professionals, and businesses with the right tools to bring their
             vision to life. From high-quality cameras to professional
@@ -327,7 +369,7 @@ export default function Home() {
                   {title}
                 </h3>
 
-                <p className="text-gray-300 leading-7">
+                <p className="text-zinc-600 leading-7">
                   {text}
                 </p>
 
@@ -339,7 +381,7 @@ export default function Home() {
       </section>
 
       {/* WHY CHOOSE */}
-      <section className="py-20 px-6 bg-zinc-950">
+      <section className="py-20 px-6 bg-zinc-50">
 
         <div className="max-w-screen-2xl mx-auto text-center">
 
@@ -353,7 +395,7 @@ export default function Home() {
 
           <div className="w-20 h-1 bg-red-600 mx-auto mb-8" />
 
-          <p className="text-base md:text-xl text-gray-300 max-w-4xl mx-auto leading-7 mb-12">
+          <p className="text-base md:text-xl text-zinc-600 max-w-4xl mx-auto leading-7 mb-12">
             We are more than just a camera store. We are a one-stop shop for
             photographers, videographers, content creators, and businesses
             that want the best equipment and unmatched customer service.
@@ -363,7 +405,7 @@ export default function Home() {
       </section>
 
       {/* TRUSTED BRANDS */}
-      <section className="py-10 px-6 bg-black border-t border-white/10">
+      <section className="py-10 px-6 bg-white border-t border-zinc-200">
 
         <div className="max-w-screen-2xl mx-auto grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8 items-center">
 
@@ -439,23 +481,23 @@ export default function Home() {
       {/* CONTACT */}
       <section
         id="contact"
-        className="py-10 px-6 bg-black border-t border-white/10"
+        className="py-10 px-6 bg-white border-t border-zinc-200"
       >
 
         <div className="max-w-4xl mx-auto text-center">
 
-          <h2 className="text-2xl md:text-5xl font-black text-red-500 mb-4 whitespace-nowrap">
+          <h2 className="text-2xl md:text-5xl font-black text-red-600 mb-4 whitespace-nowrap">
             Contact Samplus Camera
           </h2>
 
-          <p className="text-base md:text-lg text-gray-300 leading-6 md:leading-7 mb-4">
+          <p className="text-base md:text-lg text-zinc-600 leading-6 md:leading-7 mb-4">
             📍 Simara Mall (Former Tuskys)<br />
             Opposite Kenya National Archives<br />
             Tom Mboya Street, Nairobi CBD<br />
             4th Floor, Room F64
           </p>
 
-          <p className="text-2xl md:text-3xl font-black text-white mb-6">
+          <p className="text-2xl md:text-3xl font-black text-zinc-900 mb-6">
             📞 0720 082 614
           </p>
 
@@ -465,7 +507,7 @@ export default function Home() {
               href="https://wa.me/254720082614"
               target="_blank"
               rel="noopener noreferrer"
-              className="bg-green-600 hover:bg-green-700 px-10 py-5 rounded-2xl font-bold text-xl transition"
+              className="bg-green-600 hover:bg-green-700 text-white px-10 py-5 rounded-2xl font-bold text-xl transition"
             >
               Chat on WhatsApp
             </a>
@@ -474,7 +516,7 @@ export default function Home() {
               href="https://jiji.co.ke/shop/sampluscamera"
               target="_blank"
               rel="noopener noreferrer"
-              className="bg-red-600 hover:bg-red-700 px-10 py-5 rounded-2xl font-bold text-xl transition"
+              className="bg-red-600 hover:bg-red-700 text-white px-10 py-5 rounded-2xl font-bold text-xl transition"
             >
               Visit Jiji Shop
             </a>
@@ -484,17 +526,17 @@ export default function Home() {
 
         <div className="mt-8 text-center">
 
-          <h3 className="text-xl font-bold text-red-500 mb-4">
+          <h3 className="text-xl font-bold text-red-600 mb-4">
             Follow Samplus Camera
           </h3>
 
-          <div className="flex flex-wrap justify-center gap-6 text-white">
+          <div className="flex flex-wrap justify-center gap-6 text-zinc-800 font-semibold">
 
             <a
               href="https://x.com/SamplusCamera"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-red-500"
+              className="hover:text-red-600"
             >
               X (Twitter)
             </a>
@@ -503,7 +545,7 @@ export default function Home() {
               href="https://tiktok.com/@sampluscamera"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-red-500"
+              className="hover:text-red-600"
             >
               TikTok
             </a>
@@ -512,7 +554,7 @@ export default function Home() {
               href="https://instagram.com/samplus_camera"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-red-500"
+              className="hover:text-red-600"
             >
               Instagram
             </a>
@@ -521,7 +563,7 @@ export default function Home() {
               href="https://facebook.com/sampluscamera"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-red-500"
+              className="hover:text-red-600"
             >
               Facebook
             </a>
@@ -530,7 +572,7 @@ export default function Home() {
               href="https://youtube.com/@sampluscamera"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-red-500"
+              className="hover:text-red-600"
             >
               YouTube
             </a>
@@ -538,6 +580,23 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* FOOTER */}
+      <footer className="bg-zinc-950 text-zinc-300 py-10 px-6">
+        <div className="max-w-screen-2xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
+          <div>
+            <img src="/images/samplus-logo-gold-trim.png" alt="Samplus Camera" style={{ height: 76, width: "auto" }} className="object-contain mx-auto md:mx-0" />
+            <p className="text-sm mt-1">📍 Simara Mall (Former Tuskys), Tom Mboya Street, Nairobi CBD | 4th Floor, Room F64 • 📞 0720 082 614</p>
+          </div>
+          <div className="flex flex-wrap justify-center gap-5 text-sm font-semibold">
+            <a href="https://wa.me/254720082614" target="_blank" rel="noopener noreferrer" className="hover:text-red-400">WhatsApp</a>
+            <a href="https://jiji.co.ke/shop/sampluscamera" target="_blank" rel="noopener noreferrer" className="hover:text-red-400">Jiji</a>
+            <a href="https://instagram.com/samplus_camera" target="_blank" rel="noopener noreferrer" className="hover:text-red-400">Instagram</a>
+            <a href="https://facebook.com/sampluscamera" target="_blank" rel="noopener noreferrer" className="hover:text-red-400">Facebook</a>
+            <a href="https://youtube.com/@sampluscamera" target="_blank" rel="noopener noreferrer" className="hover:text-red-400">YouTube</a>
+          </div>
+        </div>
+      </footer>
 
     </main>
   );
