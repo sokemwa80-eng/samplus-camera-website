@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Camera, Mail, MapPin, MessageCircle, Phone, ShoppingBag, Image as ImageIcon } from "lucide-react";
 import { products } from "../data/products";
 
@@ -87,12 +87,35 @@ function ProductCard({ item }: { item: CatalogProduct }) {
 }
 
 export default function Home() {
-  // Always start at the top of the page on load / refresh (no scroll restoration).
+  // On refresh, stay in the section you were viewing (e.g. Phones & Accessories)
+  // and land at the top of that section — not back on the homepage.
+  const restoredViewRef = useRef(false);
   useEffect(() => {
     if ("scrollRestoration" in window.history) {
       window.history.scrollRestoration = "manual";
     }
-    window.scrollTo(0, 0);
+    try {
+      const raw = sessionStorage.getItem("samplus-view");
+      if (raw) {
+        const view = JSON.parse(raw);
+        if (view.mode) setCatalogueMode(view.mode);
+        if (view.department) setDepartment(view.department);
+        if (view.category) setCategory(view.category);
+        if (typeof view.query === "string") setQuery(view.query);
+        if (view.sort) setSort(view.sort);
+        if (typeof view.availableOnly === "boolean") setAvailableOnly(view.availableOnly);
+        restoredViewRef.current = Boolean((view.department && view.department !== "All") || view.query);
+      }
+    } catch { /* start fresh */ }
+    const timer = setTimeout(() => {
+      if (restoredViewRef.current) {
+        document.getElementById("products")?.scrollIntoView();
+      } else {
+        window.scrollTo(0, 0);
+      }
+    }, 80);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const [catalogueMode, setCatalogueMode] = useState<"stock" | "full">("stock");
   const activeCatalog = catalogueMode === "stock" ? stockCatalog : catalog;
@@ -103,6 +126,12 @@ export default function Home() {
   const [availableOnly, setAvailableOnly] = useState(false);
   const [expanded, setExpanded] = useState<string[]>([]);
   const [showDeals, setShowDeals] = useState(false);
+  // Remember the current view so a refresh returns to the same section.
+  useEffect(() => {
+    try {
+      sessionStorage.setItem("samplus-view", JSON.stringify({ mode: catalogueMode, department, category, query, sort, availableOnly }));
+    } catch { /* private mode */ }
+  }, [catalogueMode, department, category, query, sort, availableOnly]);
   const [productsOpen, setProductsOpen] = useState(false);
   const [phonesOpen, setPhonesOpen] = useState(false);
   const [contactName, setContactName] = useState("");
