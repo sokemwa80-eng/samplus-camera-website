@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Camera, MessageCircle, ShoppingBag, Image as ImageIcon } from "lucide-react";
+import { Camera, Mail, MapPin, MessageCircle, Phone, ShoppingBag, Image as ImageIcon } from "lucide-react";
 import { products } from "../data/products";
 
 type CatalogProduct = {
@@ -84,6 +84,10 @@ export default function Home() {
   const [availableOnly, setAvailableOnly] = useState(false);
   const [expanded, setExpanded] = useState<string[]>([]);
   const [showDeals, setShowDeals] = useState(false);
+  const [productsOpen, setProductsOpen] = useState(false);
+  const [contactName, setContactName] = useState("");
+  const [contactReach, setContactReach] = useState("");
+  const [contactMsg, setContactMsg] = useState("");
   const selected = departments.find((entry) => entry.name === department);
   const visibleCategories = selected ? selected.categories : categories;
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -107,6 +111,8 @@ export default function Home() {
   const activeDeals = activeCatalog.filter((item) => !item.outOfStock && savings(item) > 0);
   const goToProducts = () => { document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); };
   const pickDepartment = (name: string) => { selectDepartment(name); goToProducts(); };
+  const pickCategory = (deptName: string, cat: string) => { setDepartment(deptName); setCategory(cat); setExpanded([]); setProductsOpen(false); goToProducts(); };
+  const pickDeptFromMenu = (name: string) => { selectDepartment(name); setProductsOpen(false); goToProducts(); };
   const departmentTiles = departments.map((entry) => {
     const items = activeCatalog.filter((item) => entry.categories.includes(categoryOf(item)));
     return { name: entry.name, count: items.length, image: items.find((item) => item.image)?.image || "" };
@@ -132,9 +138,38 @@ export default function Home() {
           </div>
           <div className="hidden xl:flex items-center gap-6 font-bold text-base shrink-0 text-white">
             <a href="#" className="text-red-500">Home</a>
-            <a href="#products" className="hover:text-red-400">Products</a>
+            <div className="relative">
+              <button type="button" onClick={() => setProductsOpen(!productsOpen)} aria-expanded={productsOpen} className="hover:text-red-400 flex items-center gap-1">
+                Products <span className="text-xs">▾</span>
+              </button>
+              {productsOpen && (
+                <div className="absolute right-0 top-full mt-3 w-[34rem] max-w-[90vw] max-h-[70vh] overflow-y-auto rounded-2xl bg-white text-zinc-900 shadow-2xl border border-zinc-200 p-4 text-left">
+                  <p className="text-xs font-black uppercase tracking-widest text-red-600 mb-1">All our products</p>
+                  <p className="text-xs text-zinc-500 mb-3 font-normal">Tap a department or category to jump straight to it in the shop below. All items are at Simara Mall, Tom Mboya Street, Nairobi CBD, 4th Floor, Room F64.</p>
+                  <div className="grid grid-cols-2 gap-x-5 gap-y-4">
+                    {departments.map((entry) => {
+                      const deptItems = activeCatalog.filter((item) => entry.categories.includes(categoryOf(item)));
+                      if (!deptItems.length) return null;
+                      return (
+                        <div key={entry.name}>
+                          <button type="button" onClick={() => pickDeptFromMenu(entry.name)} className="font-black text-sm hover:text-red-600">{entry.name} <span className="text-zinc-400 font-bold">({deptItems.length})</span></button>
+                          <ul className="mt-1 space-y-0.5">
+                            {entry.categories.map((cat) => {
+                              const n = activeCatalog.filter((item) => categoryOf(item) === cat).length;
+                              if (!n) return null;
+                              return (<li key={cat}><button type="button" onClick={() => pickCategory(entry.name, cat)} className="text-[13px] font-medium text-zinc-600 hover:text-red-600">{cat} • {n}</button></li>);
+                            })}
+                          </ul>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <button type="button" onClick={() => pickDeptFromMenu("All")} className="mt-4 w-full rounded-full bg-red-600 text-white py-2 text-sm font-bold hover:bg-red-700">View All Products</button>
+                </div>
+              )}
+            </div>
             <a href="#about" className="hover:text-red-400">About</a>
-            <a href="#contact" className="hover:text-red-400">Contact</a>
+            <a href="#contact" className="hover:text-red-400">Contact Us</a>
           </div>
           <a
             href="https://wa.me/254720082614"
@@ -408,80 +443,48 @@ export default function Home() {
             that want the best equipment and unmatched customer service.
           </p>
 
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 text-left">
+            {[
+              ["Quality Products", "We offer only genuine and high-quality camera gear."],
+              ["Expert Support", "Our team is always ready to help you make the right choice."],
+              ["Fast Delivery", "Quick and reliable delivery across Kenya."],
+              ["Trusted Partner", "Hundreds of creators and businesses trust us."],
+            ].map(([title, text]) => (
+              <div key={title} className="rounded-2xl border border-zinc-200 bg-white p-5 md:p-6 shadow-sm">
+                <h3 className="text-red-600 font-black text-base md:text-lg mb-2">{title}</h3>
+                <p className="text-zinc-600 leading-6 text-sm md:text-base">{text}</p>
+              </div>
+            ))}
+          </div>
+
         </div>
       </section>
 
       {/* TRUSTED BRANDS */}
-      <section className="py-10 px-6 bg-white border-t border-zinc-200">
-
-        <div className="max-w-screen-2xl mx-auto grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8 items-center">
-
-          <img
-            src="/brands/canon.png"
-            alt="Canon"
-            className="h-12 md:h-20 w-auto max-w-full object-contain mx-auto"
-          />
-
-          <img
-            src="/brands/nikon.png"
-            alt="Nikon"
-            className="h-12 md:h-20 w-auto max-w-full object-contain mx-auto"
-          />
-
-          <img
-            src="/brands/sony.png"
-            alt="Sony"
-            className="h-12 md:h-20 w-auto max-w-full object-contain mx-auto"
-          />
-
-          <img
-            src="/brands/panasonic.png"
-            alt="Panasonic"
-            className="h-12 md:h-20 w-auto max-w-full object-contain mx-auto"
-          />
-
-          <img
-            src="/brands/lumix.png"
-            alt="Lumix"
-            className="h-12 md:h-20 w-auto max-w-full object-contain mx-auto"
-          />
-
-          <img
-            src="/brands/dji.png"
-            alt="DJI"
-            className="h-12 md:h-20 w-auto max-w-full object-contain mx-auto"
-          />
-
-          <img
-            src="/brands/blackmagic.png"
-            alt="Blackmagic Design"
-            className="h-12 md:h-20 w-auto max-w-full object-contain mx-auto"
-          />
-
-          <img
-            src="/brands/red.png"
-            alt="RED Digital Cinema"
-            className="h-12 md:h-20 w-auto max-w-full object-contain mx-auto"
-          />
-
-          <img
-            src="/brands/sigma.png"
-            alt="Sigma"
-            className="h-12 md:h-20 w-auto max-w-full object-contain mx-auto"
-          />
-
-          <img
-            src="/brands/tamron.png"
-            alt="Tamron"
-            className="h-12 md:h-20 w-auto max-w-full object-contain mx-auto"
-          />
-
-          <img
-            src="/brands/godox.png"
-            alt="Godox"
-            className="h-12 md:h-20 w-auto max-w-full object-contain mx-auto"
-          />
-
+      <section className="py-12 px-4 md:px-6 bg-white border-t border-zinc-200">
+        <div className="max-w-screen-2xl mx-auto">
+          <h2 className="text-center text-xl md:text-3xl font-black mb-2">Trusted <span className="text-red-600">Brands</span> We Stock</h2>
+          <div className="w-20 h-1 bg-red-600 mx-auto mb-8" />
+          <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 md:gap-4">
+            {[
+              ["/brands/canon.png", "Canon"],
+              ["/brands/nikon.png", "Nikon"],
+              ["/brands/sony.png", "Sony"],
+              ["/brands/panasonic.png", "Panasonic"],
+              ["/brands/lumix.png", "Lumix"],
+              ["/brands/fujifilm.png", "Fujifilm"],
+              ["/brands/dji.png", "DJI"],
+              ["/brands/blackmagic.png", "Blackmagic Design"],
+              ["/brands/red.png", "RED Digital Cinema"],
+              ["/brands/sigma.png", "Sigma"],
+              ["/brands/tamron.png", "Tamron"],
+              ["/brands/godox.png", "Godox"],
+            ].map(([src, alt]) => (
+              <div key={alt} className="flex items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 px-4" style={{ height: 88 }}>
+                <img src={src} alt={alt} style={{ maxHeight: 44, maxWidth: 130, width: "auto", height: "auto" }} className="object-contain" />
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -491,43 +494,48 @@ export default function Home() {
         className="py-10 px-6 bg-white border-t border-zinc-200"
       >
 
-        <div className="max-w-4xl mx-auto text-center">
-
-          <h2 className="text-2xl md:text-5xl font-black text-red-600 mb-4 whitespace-nowrap">
-            Contact Samplus Camera
+        <div className="max-w-screen-2xl mx-auto">
+          <h2 className="text-3xl md:text-5xl font-black text-center mb-2">
+            Contact <span className="text-red-600">Us</span>
           </h2>
-
-          <p className="text-base md:text-lg text-zinc-600 leading-6 md:leading-7 mb-4">
-            📍 Simara Mall (Former Tuskys)<br />
-            Opposite Kenya National Archives<br />
-            Tom Mboya Street, Nairobi CBD<br />
-            4th Floor, Room F64
-          </p>
-
-          <p className="text-2xl md:text-3xl font-black text-zinc-900 mb-6">
-            📞 0720 082 614
-          </p>
-
-          <div className="flex flex-col md:flex-row justify-center gap-4">
-
-            <a
-              href="https://wa.me/254720082614"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="bg-green-600 hover:bg-green-700 text-white px-10 py-5 rounded-2xl font-bold text-xl transition"
-            >
-              Chat on WhatsApp
-            </a>
-
-            <a
-              href="https://jiji.co.ke/shop/sampluscamera"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="bg-red-600 hover:bg-red-700 text-white px-10 py-5 rounded-2xl font-bold text-xl transition"
-            >
-              Visit Jiji Shop
-            </a>
-
+          <div className="w-20 h-1 bg-red-600 mx-auto mb-8" />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-10 items-start">
+            <div className="space-y-4">
+              <a href="https://wa.me/254720082614" target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 rounded-2xl border border-zinc-200 bg-zinc-50 p-4 md:p-5 hover:border-green-600 transition">
+                <span className="flex items-center justify-center rounded-full bg-green-600 text-white shrink-0" style={{ width: 48, height: 48 }}><MessageCircle size={24} /></span>
+                <span><span className="block font-black text-base md:text-lg">WhatsApp Us</span><span className="block text-sm text-zinc-600">0720 082 614 — chat with the shop now</span></span>
+              </a>
+              <a href="mailto:sampluscamera@gmail.com" className="flex items-center gap-4 rounded-2xl border border-zinc-200 bg-zinc-50 p-4 md:p-5 hover:border-red-600 transition">
+                <span className="flex items-center justify-center rounded-full bg-red-600 text-white shrink-0" style={{ width: 48, height: 48 }}><Mail size={24} /></span>
+                <span><span className="block font-black text-base md:text-lg">Email Us</span><span className="block text-sm text-zinc-600">sampluscamera@gmail.com</span></span>
+              </a>
+              <a href="tel:+254720082614" className="flex items-center gap-4 rounded-2xl border border-zinc-200 bg-zinc-50 p-4 md:p-5 hover:border-red-600 transition">
+                <span className="flex items-center justify-center rounded-full bg-zinc-900 text-white shrink-0" style={{ width: 48, height: 48 }}><Phone size={24} /></span>
+                <span><span className="block font-black text-base md:text-lg">Call Us</span><span className="block text-sm text-zinc-600">0720 082 614</span></span>
+              </a>
+              <div className="flex items-center gap-4 rounded-2xl border border-zinc-200 bg-zinc-50 p-4 md:p-5">
+                <span className="flex items-center justify-center rounded-full bg-zinc-900 text-white shrink-0" style={{ width: 48, height: 48 }}><MapPin size={24} /></span>
+                <span><span className="block font-black text-base md:text-lg">Visit the Shop</span><span className="block text-sm text-zinc-600">Simara Mall (Former Tuskys), Opposite Kenya National Archives, Tom Mboya Street, Nairobi CBD, 4th Floor, Room F64</span></span>
+              </div>
+              <a href="https://jiji.co.ke/shop/sampluscamera" target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 rounded-2xl bg-red-600 text-white p-4 md:p-5 hover:bg-red-700 transition">
+                <span className="flex items-center justify-center rounded-full bg-white text-red-600 shrink-0" style={{ width: 48, height: 48 }}><ShoppingBag size={24} /></span>
+                <span><span className="block font-black text-base md:text-lg">Shop on Jiji</span><span className="block text-sm text-red-100">See our shop on jiji.co.ke — shop.sampluscamera</span></span>
+              </a>
+            </div>
+            <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-5 md:p-7">
+              <h3 className="font-black text-xl md:text-2xl mb-1">Send us a message</h3>
+              <p className="text-sm text-zinc-600 mb-5">Fill the form and send it to us on WhatsApp or by email — we reply fast.</p>
+              <label className="block text-sm font-bold mb-1" htmlFor="cf-name">Your name</label>
+              <input id="cf-name" value={contactName} onChange={(e) => setContactName(e.target.value)} placeholder="e.g. John Mwangi" className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 mb-4 text-zinc-900" />
+              <label className="block text-sm font-bold mb-1" htmlFor="cf-reach">Your phone or email</label>
+              <input id="cf-reach" value={contactReach} onChange={(e) => setContactReach(e.target.value)} placeholder="e.g. 0712 345 678" className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 mb-4 text-zinc-900" />
+              <label className="block text-sm font-bold mb-1" htmlFor="cf-msg">Message</label>
+              <textarea id="cf-msg" value={contactMsg} onChange={(e) => setContactMsg(e.target.value)} placeholder="What are you looking for?" rows={5} className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 mb-5 text-zinc-900" />
+              <div className="flex flex-col sm:flex-row gap-3">
+                <button type="button" onClick={() => { const text = encodeURIComponent(`Hello Samplus Camera,\n\nName: ${contactName}\nContact: ${contactReach}\n\n${contactMsg}`); window.open(`https://wa.me/254720082614?text=${text}`, "_blank"); }} className="flex-1 rounded-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4">Send on WhatsApp</button>
+                <button type="button" onClick={() => { const subject = encodeURIComponent(`Website enquiry from ${contactName || "a customer"}`); const body = encodeURIComponent(`Name: ${contactName}\nContact: ${contactReach}\n\n${contactMsg}`); window.location.href = `mailto:sampluscamera@gmail.com?subject=${subject}&body=${body}`; }} className="flex-1 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white font-bold py-3 px-4">Send by Email</button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -537,53 +545,21 @@ export default function Home() {
             Follow Samplus Camera
           </h3>
 
-          <div className="flex flex-wrap justify-center gap-6 text-zinc-800 font-semibold">
-
-            <a
-              href="https://x.com/SamplusCamera"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-red-600"
-            >
-              X (Twitter)
-            </a>
-
-            <a
-              href="https://tiktok.com/@sampluscamera"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-red-600"
-            >
-              TikTok
-            </a>
-
-            <a
-              href="https://instagram.com/samplus_camera"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-red-600"
-            >
-              Instagram
-            </a>
-
-            <a
-              href="https://facebook.com/sampluscamera"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-red-600"
-            >
-              Facebook
-            </a>
-
-            <a
-              href="https://youtube.com/@sampluscamera"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-red-600"
-            >
-              YouTube
-            </a>
-
+          <div className="flex flex-wrap justify-center gap-4 md:gap-6">
+            {[
+              ["/icons/x.svg", "X", "https://x.com/SamplusCamera"],
+              ["/icons/tiktok.svg", "TikTok", "https://tiktok.com/@sampluscamera"],
+              ["/icons/instagram.svg", "Instagram", "https://instagram.com/samplus_camera"],
+              ["/icons/facebook.svg", "Facebook", "https://facebook.com/sampluscamera"],
+              ["/icons/youtube.svg", "YouTube", "https://youtube.com/@sampluscamera"],
+            ].map(([icon, name, href]) => (
+              <a key={name} href={href} target="_blank" rel="noopener noreferrer" className="flex flex-col items-center gap-1.5 group">
+                <span className="flex items-center justify-center rounded-full border border-zinc-300 bg-zinc-100 group-hover:bg-red-600 group-hover:border-red-600 transition" style={{ width: 48, height: 48 }}>
+                  <img src={icon} alt={name} style={{ width: 22, height: 22 }} />
+                </span>
+                <span className="text-xs font-semibold text-zinc-700 group-hover:text-red-600">{name}</span>
+              </a>
+            ))}
           </div>
         </div>
       </section>
@@ -598,9 +574,19 @@ export default function Home() {
           <div className="flex flex-wrap justify-center gap-5 text-sm font-semibold">
             <a href="https://wa.me/254720082614" target="_blank" rel="noopener noreferrer" className="hover:text-red-400">WhatsApp</a>
             <a href="https://jiji.co.ke/shop/sampluscamera" target="_blank" rel="noopener noreferrer" className="hover:text-red-400">Jiji</a>
-            <a href="https://instagram.com/samplus_camera" target="_blank" rel="noopener noreferrer" className="hover:text-red-400">Instagram</a>
-            <a href="https://facebook.com/sampluscamera" target="_blank" rel="noopener noreferrer" className="hover:text-red-400">Facebook</a>
-            <a href="https://youtube.com/@sampluscamera" target="_blank" rel="noopener noreferrer" className="hover:text-red-400">YouTube</a>
+            <span className="flex items-center gap-2">
+              {[
+                ["/icons/x.svg", "X", "https://x.com/SamplusCamera"],
+                ["/icons/tiktok.svg", "TikTok", "https://tiktok.com/@sampluscamera"],
+                ["/icons/instagram.svg", "Instagram", "https://instagram.com/samplus_camera"],
+                ["/icons/facebook.svg", "Facebook", "https://facebook.com/sampluscamera"],
+                ["/icons/youtube.svg", "YouTube", "https://youtube.com/@sampluscamera"],
+              ].map(([icon, name, href]) => (
+                <a key={name} href={href} target="_blank" rel="noopener noreferrer" aria-label={name} className="flex items-center justify-center rounded-full bg-white hover:bg-red-600 transition" style={{ width: 36, height: 36 }}>
+                  <img src={icon} alt={name} style={{ width: 18, height: 18 }} />
+                </a>
+              ))}
+            </span>
           </div>
         </div>
       </footer>
