@@ -19,8 +19,8 @@ const departments = [
   { name: "Audio", categories: ["Audio Equipment"] },
   { name: "Lighting", categories: ["Lighting Equipment"] },
   { name: "Live Streaming & Video", categories: ["Live Streaming Equipment", "Video Switchers", "Wireless Video Transmission Systems", "Monitors & Recorders"] },
-  { name: "Accessories", categories: ["Camera Accessories", "Memory Cards & Storage", "Batteries & Chargers", "Tripods & Stabilizers", "Gimbals", "Video Camera Accessories"] },
-  { name: "Phones & Tablets", categories: ["Phones & Tablets"] },
+  { name: "Phones & Accessories", categories: ["Phones", "Camera Accessories", "Memory Cards & Storage", "Batteries & Chargers", "Tripods & Stabilizers", "Gimbals", "Video Camera Accessories"] },
+  { name: "Tablets", categories: ["Tablets"] },
   { name: "Computers & Gaming", categories: ["Computers & Editing Equipment", "Gaming Laptops", "Gaming Consoles"] },
 ];
 
@@ -42,7 +42,9 @@ const PHONE_BRANDS: { label: string; term: string; terms: string[] }[] = [
 ];
 
 const catalog: CatalogProduct[] = products.filter((item, index, all) => all.findIndex((candidate) => JSON.stringify(candidate) === JSON.stringify(item)) === index);
-const categoryOf = (item: CatalogProduct) => item.category === "Cameras" ? "DSLR and Mirrorless Cameras" : item.category;
+const TABLET_TERMS = ["tablet", "ipad", "galaxy tab", "mediapad", "tab s9", "tab s10", "tab a9", "tab a8"];
+const isTablet = (item: CatalogProduct) => { const text = `${item.name} ${item.description}`.toLowerCase(); return TABLET_TERMS.some((term) => text.includes(term)); };
+const categoryOf = (item: CatalogProduct) => item.category === "Cameras" ? "DSLR and Mirrorless Cameras" : item.category === "Phones & Tablets" ? (isTablet(item) ? "Tablets" : "Phones") : item.category;
 const known = departments.flatMap((entry) => entry.categories);
 const categories = [...known, ...new Set([...catalog, ...stockCatalog].map(categoryOf).filter((category) => !known.includes(category)))];
 const priceNumber = (price: string) => Number(price.replace(/[^\d]/g, ""));
@@ -150,12 +152,12 @@ export default function Home() {
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [productsOpen, phonesOpen]);
-  const phoneItems = activeCatalog.filter((item) => categoryOf(item) === "Phones & Tablets");
+  const phoneItems = activeCatalog.filter((item) => categoryOf(item) === "Phones");
   const phoneBrands = PHONE_BRANDS.map((brand) => ({
     ...brand,
     count: phoneItems.filter((item) => brand.terms.some((term) => `${item.name} ${item.description}`.toLowerCase().includes(term))).length,
   })).filter((brand) => brand.count > 0);
-  const pickPhoneBrand = (term: string) => { setDepartment("Phones & Tablets"); setCategory("All"); setExpanded([]); setQuery(term); setPhonesOpen(false); goToProducts(); };
+  const pickPhoneBrand = (term: string) => { setDepartment("Phones & Accessories"); setCategory("Phones"); setExpanded([]); setQuery(term); setPhonesOpen(false); goToProducts(); };
   const departmentTiles = departments.map((entry) => {
     const items = activeCatalog.filter((item) => entry.categories.includes(categoryOf(item)));
     return { name: entry.name, count: items.length, image: items.find((item) => item.image)?.image || "" };
@@ -227,9 +229,9 @@ export default function Home() {
         {/* CATEGORY NAV STRIP */}
         <nav className="border-t border-zinc-800" aria-label="Product departments" data-phones-menu>
           <div className="max-w-screen-2xl mx-auto px-3 md:px-8 flex gap-1 md:gap-2 overflow-x-auto scrollbar-hide py-2">
-            {["All", ...departments.filter((entry) => activeCatalog.some((item) => entry.categories.includes(categoryOf(item)))).map((entry) => entry.name)].map((name) => (
-              name === "Phones & Tablets" ? (
-                <button key={name} type="button" onClick={() => { selectDepartment(name); setPhonesOpen(!phonesOpen); }} aria-expanded={phonesOpen} aria-pressed={department === name} className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs md:text-sm font-bold transition flex items-center gap-1 ${department === name ? "bg-white text-zinc-900" : "text-white hover:bg-zinc-800 hover:text-red-400"}`}>Phones &amp; Tablets <span className="text-[10px]">▾</span></button>
+            {["All", ...departments.filter((entry) => entry.name === "Tablets" || activeCatalog.some((item) => entry.categories.includes(categoryOf(item)))).map((entry) => entry.name)].map((name) => (
+              name === "Phones & Accessories" ? (
+                <button key={name} type="button" onClick={() => { selectDepartment(name); setPhonesOpen(!phonesOpen); }} aria-expanded={phonesOpen} aria-pressed={department === name} className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs md:text-sm font-bold transition flex items-center gap-1 ${department === name ? "bg-white text-zinc-900" : "text-white hover:bg-zinc-800 hover:text-red-400"}`}>Phones &amp; Accessories <span className="text-[10px]">▾</span></button>
               ) : (
                 <a key={name} href="#products" onClick={() => selectDepartment(name)} aria-pressed={department === name} className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs md:text-sm font-bold transition ${department === name ? "bg-white text-zinc-900" : "text-white hover:bg-zinc-800 hover:text-red-400"}`}>{name === "All" ? "All Products" : name}</a>
               )
@@ -238,9 +240,9 @@ export default function Home() {
           {phonesOpen && (
             <div className="border-t border-zinc-800 bg-zinc-950">
               <div className="max-w-screen-2xl mx-auto px-3 md:px-8 py-3">
-                <p className="text-[11px] font-black uppercase tracking-widest text-red-500 mb-2">Phones &amp; Tablets — shop by brand</p>
+                <p className="text-[11px] font-black uppercase tracking-widest text-red-500 mb-2">Phones — shop by brand</p>
                 <div className="flex flex-wrap gap-1.5 md:gap-2">
-                  <button type="button" onClick={() => { selectDepartment("Phones & Tablets"); setQuery(""); setPhonesOpen(false); goToProducts(); }} className="whitespace-nowrap rounded-full bg-red-600 text-white px-3 py-1.5 text-xs md:text-sm font-bold hover:bg-red-700">All Phones &amp; Tablets ({phoneItems.length})</button>
+                  <button type="button" onClick={() => { selectDepartment("Phones & Accessories"); setCategory("Phones"); setQuery(""); setPhonesOpen(false); goToProducts(); }} className="whitespace-nowrap rounded-full bg-red-600 text-white px-3 py-1.5 text-xs md:text-sm font-bold hover:bg-red-700">All Phones ({phoneItems.length})</button>
                   {phoneBrands.map((brand) => (
                     <button key={brand.label} type="button" onClick={() => pickPhoneBrand(brand.term)} className="whitespace-nowrap rounded-full bg-zinc-800 text-white px-3 py-1.5 text-xs md:text-sm font-bold hover:bg-zinc-700 hover:text-red-400">{brand.label} ({brand.count})</button>
                   ))}
