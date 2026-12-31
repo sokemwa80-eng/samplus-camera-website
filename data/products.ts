@@ -351,14 +351,7 @@ export const products: any[] = [
   category: "Professional Video Camcorders",
   image: "/images/sony-pxw-x70ii.jpg",
 },
-  {
-    name: "Panasonic AG-DVX200 4K Handheld Camcorder",
-    price: "KSh 250,000",
-    category: "Professional Video Camcorders",
-    image: "/images/panasonic-ag-dvx200.jpg",
-    link: "https://jiji.co.ke/shop/sampluscamera",
-  },
-  {
+    {
     name: "Panasonic HC-X1000 4K Ultra HD Professional Camcorder",
     oldPrice: "KSh 160,000",
     price: "KSh 150,000",
@@ -446,25 +439,7 @@ export const products: any[] = [
     description:
       "Professional 4K handheld camcorder featuring a 1-inch Exmor RS CMOS sensor, ZEISS 12x optical zoom lens, Fast Hybrid Autofocus with 273 phase-detection points, XAVC S 4K recording up to 100Mbps, HDR (HLG), S-Log3 and S-Gamut3 profiles, dual SD card slots, built-in ND filters, Full HD recording up to 120fps, 3.5-inch touchscreen LCD, OLED viewfinder, and detachable XLR audio handle with two XLR inputs for professional audio recording.",
   },
-  {
-    name: "Panasonic HC-X1000 4K Ultra HD Professional Camcorder",
-    oldPrice: "KSh 160,000",
-    price: "KSh 150,000",
-    category: "Professional Video Camcorders",
-    image: "/images/panasonic-hc-x1000.jpg",
-    description: "Professional 4K Ultra HD camcorder featuring 60p/50p recording, 20x optical zoom, advanced image stabilization, and broadcast-quality video performance. Ideal for events, documentaries, churches, news gathering, and professional videography.",
-    specs: [
-      "4K Ultra HD Recording",
-      "60p / 50p Video Capture",
-      "20x Optical Zoom Lens",
-      "3MOS Sensor System",
-      "Built-in ND Filters",
-      "Dual SD Card Slots",
-      "Professional Audio Inputs",
-      "Wi-Fi Remote Control"
-    ],
-  },
-  {
+    {
     name: "Panasonic HC-X1500 4K Professional Camcorder",
     price: "KSh 240,000",
     category: "Professional Video Camcorders",
@@ -979,15 +954,7 @@ export const products: any[] = [
     description:
       "Industry-standard dynamic cardioid microphone featuring Variable-D technology, built-in pop filter, low handling noise, and exceptional off-axis rejection. Ideal for broadcasting, podcasting, voice-over work, vocals, kick drums, and studio recording.",
   },
-  {
-    name: "Electro-Voice RE20 Dynamic Cardioid Microphone",
-    price: "KSh 68,000",
-    category: "Audio Equipment",
-    image: "/images/electro-voicei-re20.jpg",
-    description:
-      "Industry-standard dynamic cardioid microphone featuring Variable-D technology, built-in pop filter, low handling noise, and exceptional off-axis rejection. Ideal for broadcasting, podcasting, voice-over work, vocals, kick drums, and studio recording.",
-  },
-
+  
 
   // Live Streaming Equipment
   {
@@ -1624,6 +1591,13 @@ export const products: any[] = [
     price: "KSh 180,000",
     category: "Computers & Editing Equipment",
     image: "/images/dell-xps-15.jpg",
+    credit: {
+      author: "AnVuong1222004",
+      license: "CC BY-SA 4.0",
+      url: "https://commons.wikimedia.org/wiki/File:Dell_XPS_15_(2017).png",
+      licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+      kind: "Reference photo",
+    },
     link: "https://jiji.co.ke/shop/sampluscamera",
   },
   {
@@ -1653,6 +1627,13 @@ export const products: any[] = [
     price: "KSh 185,000",
     category: "Gaming Laptops",
     image: "/images/asus-rog-g16.jpg",
+    credit: {
+      author: "P1898",
+      license: "CC BY 4.0",
+      url: "https://commons.wikimedia.org/wiki/File:ROG_Strix_G16_2026-08-08_ASUS_03.jpg",
+      licenseUrl: "https://creativecommons.org/licenses/by/4.0",
+      kind: "Reference photo",
+    },
   },
 
   {
@@ -1674,6 +1655,13 @@ export const products: any[] = [
     price: "KSh 135,000",
     category: "Gaming Laptops",
     image: "/images/acer-nitro-5.jpg",
+    credit: {
+      author: "AnVuong1222004",
+      license: "CC BY-SA 4.0",
+      url: "https://commons.wikimedia.org/wiki/File:Acer_Nitro_5.png",
+      licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+      kind: "Reference photo",
+    },
   },
   {
     name: "ASUS ROG Strix G16 (2025) Gaming Laptop",
