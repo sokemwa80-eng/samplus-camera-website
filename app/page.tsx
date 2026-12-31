@@ -452,6 +452,38 @@ export default function Home() {
         })}
       </section>
 
+      {/* VIDEOS — latest uploads from the Samplus Camera YouTube channel appear here automatically */}
+      <section id="videos" className="py-16 px-6 bg-zinc-50 border-t border-zinc-200">
+        <div className="mx-auto max-w-5xl text-center">
+          <h2 className="text-2xl md:text-5xl font-black mb-4">
+            WATCH US ON <span className="text-red-600">YOUTUBE</span>
+          </h2>
+          <div className="w-20 h-1 bg-red-600 mb-6 mx-auto" />
+          <p className="text-base md:text-lg text-zinc-600 max-w-3xl mx-auto mb-8">
+            Camera reviews, unboxings and gear demos from Samplus Camera. New videos we post on YouTube appear here automatically.
+          </p>
+          <div className="relative w-full overflow-hidden rounded-2xl shadow-lg bg-black" style={{ aspectRatio: "16 / 9" }}>
+            <iframe
+              className="absolute inset-0 h-full w-full"
+              src="https://www.youtube.com/embed/videoseries?list=UUX2dyLPqeEMjIjXONWPk4SA"
+              title="Samplus Camera on YouTube — latest videos"
+              loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+            />
+          </div>
+          <a
+            href="https://youtube.com/@sampluscamera"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-8 inline-flex items-center gap-2 rounded-full bg-red-600 px-6 py-3 text-sm md:text-base font-bold text-white hover:bg-red-700"
+          >
+            <img src="/icons/youtube.svg" alt="" className="h-5 w-5 invert" />
+            Subscribe on YouTube
+          </a>
+        </div>
+      </section>
+
       {/* ABOUT */}
       <section
         id="about"
