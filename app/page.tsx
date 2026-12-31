@@ -24,6 +24,23 @@ const departments = [
   { name: "Computers & Gaming", categories: ["Computers & Editing Equipment", "Gaming Laptops", "Gaming Consoles"] },
 ];
 
+const PHONE_BRANDS: { label: string; term: string; terms: string[] }[] = [
+  { label: "Apple", term: "Apple", terms: ["apple", "iphone", "ipad"] },
+  { label: "Samsung", term: "Samsung", terms: ["samsung", "galaxy"] },
+  { label: "Google", term: "Google", terms: ["google", "pixel"] },
+  { label: "Xiaomi", term: "Xiaomi", terms: ["xiaomi", "redmi", "poco"] },
+  { label: "Tecno", term: "Tecno", terms: ["tecno"] },
+  { label: "Infinix", term: "Infinix", terms: ["infinix"] },
+  { label: "Huawei", term: "Huawei", terms: ["huawei"] },
+  { label: "Oppo", term: "Oppo", terms: ["oppo"] },
+  { label: "Vivo", term: "Vivo", terms: ["vivo"] },
+  { label: "OnePlus", term: "OnePlus", terms: ["oneplus"] },
+  { label: "Realme", term: "Realme", terms: ["realme"] },
+  { label: "Nokia", term: "Nokia", terms: ["nokia"] },
+  { label: "Motorola", term: "Motorola", terms: ["motorola", "moto "] },
+  { label: "Honor", term: "Honor", terms: ["honor"] },
+];
+
 const catalog: CatalogProduct[] = products.filter((item, index, all) => all.findIndex((candidate) => JSON.stringify(candidate) === JSON.stringify(item)) === index);
 const categoryOf = (item: CatalogProduct) => item.category === "Cameras" ? "DSLR and Mirrorless Cameras" : item.category;
 const known = departments.flatMap((entry) => entry.categories);
@@ -85,8 +102,11 @@ export default function Home() {
   const [expanded, setExpanded] = useState<string[]>([]);
   const [showDeals, setShowDeals] = useState(false);
   const [productsOpen, setProductsOpen] = useState(false);
+  const [phonesOpen, setPhonesOpen] = useState(false);
   const [contactName, setContactName] = useState("");
-  const [contactReach, setContactReach] = useState("");
+  const [contactCode, setContactCode] = useState("+254");
+  const [contactPhone, setContactPhone] = useState("");
+  const [contactEmail, setContactEmail] = useState("");
   const [contactMsg, setContactMsg] = useState("");
   const selected = departments.find((entry) => entry.name === department);
   const visibleCategories = selected ? selected.categories : categories;
@@ -113,21 +133,29 @@ export default function Home() {
   const pickDepartment = (name: string) => { selectDepartment(name); goToProducts(); };
   const pickCategory = (deptName: string, cat: string) => { setDepartment(deptName); setCategory(cat); setExpanded([]); setProductsOpen(false); goToProducts(); };
   const pickDeptFromMenu = (name: string) => { selectDepartment(name); setProductsOpen(false); goToProducts(); };
-  // Close the Products dropdown when clicking anywhere outside it (or pressing Escape).
+  // Close the header dropdowns when clicking anywhere outside them (or pressing Escape).
   useEffect(() => {
-    if (!productsOpen) return;
+    if (!productsOpen && !phonesOpen) return;
     const onPointerDown = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null;
-      if (target && !target.closest("[data-products-menu]")) setProductsOpen(false);
+      if (!target) return;
+      if (productsOpen && !target.closest("[data-products-menu]")) setProductsOpen(false);
+      if (phonesOpen && !target.closest("[data-phones-menu]")) setPhonesOpen(false);
     };
-    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") setProductsOpen(false); };
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") { setProductsOpen(false); setPhonesOpen(false); } };
     document.addEventListener("mousedown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
     return () => {
       document.removeEventListener("mousedown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [productsOpen]);
+  }, [productsOpen, phonesOpen]);
+  const phoneItems = activeCatalog.filter((item) => categoryOf(item) === "Phones & Tablets");
+  const phoneBrands = PHONE_BRANDS.map((brand) => ({
+    ...brand,
+    count: phoneItems.filter((item) => brand.terms.some((term) => `${item.name} ${item.description}`.toLowerCase().includes(term))).length,
+  })).filter((brand) => brand.count > 0);
+  const pickPhoneBrand = (term: string) => { setDepartment("Phones & Tablets"); setCategory("All"); setExpanded([]); setQuery(term); setPhonesOpen(false); goToProducts(); };
   const departmentTiles = departments.map((entry) => {
     const items = activeCatalog.filter((item) => entry.categories.includes(categoryOf(item)));
     return { name: entry.name, count: items.length, image: items.find((item) => item.image)?.image || "" };
@@ -197,12 +225,29 @@ export default function Home() {
           </a>
         </div>
         {/* CATEGORY NAV STRIP */}
-        <nav className="border-t border-zinc-800" aria-label="Product departments">
+        <nav className="border-t border-zinc-800" aria-label="Product departments" data-phones-menu>
           <div className="max-w-screen-2xl mx-auto px-3 md:px-8 flex gap-1 md:gap-2 overflow-x-auto scrollbar-hide py-2">
             {["All", ...departments.filter((entry) => activeCatalog.some((item) => entry.categories.includes(categoryOf(item)))).map((entry) => entry.name)].map((name) => (
-              <a key={name} href="#products" onClick={() => selectDepartment(name)} aria-pressed={department === name} className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs md:text-sm font-bold transition ${department === name ? "bg-white text-zinc-900" : "text-white hover:bg-zinc-800 hover:text-red-400"}`}>{name === "All" ? "All Products" : name}</a>
+              name === "Phones & Tablets" ? (
+                <button key={name} type="button" onClick={() => { selectDepartment(name); setPhonesOpen(!phonesOpen); }} aria-expanded={phonesOpen} aria-pressed={department === name} className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs md:text-sm font-bold transition flex items-center gap-1 ${department === name ? "bg-white text-zinc-900" : "text-white hover:bg-zinc-800 hover:text-red-400"}`}>Phones &amp; Tablets <span className="text-[10px]">▾</span></button>
+              ) : (
+                <a key={name} href="#products" onClick={() => selectDepartment(name)} aria-pressed={department === name} className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs md:text-sm font-bold transition ${department === name ? "bg-white text-zinc-900" : "text-white hover:bg-zinc-800 hover:text-red-400"}`}>{name === "All" ? "All Products" : name}</a>
+              )
             ))}
           </div>
+          {phonesOpen && (
+            <div className="border-t border-zinc-800 bg-zinc-950">
+              <div className="max-w-screen-2xl mx-auto px-3 md:px-8 py-3">
+                <p className="text-[11px] font-black uppercase tracking-widest text-red-500 mb-2">Phones &amp; Tablets — shop by brand</p>
+                <div className="flex flex-wrap gap-1.5 md:gap-2">
+                  <button type="button" onClick={() => { selectDepartment("Phones & Tablets"); setQuery(""); setPhonesOpen(false); goToProducts(); }} className="whitespace-nowrap rounded-full bg-red-600 text-white px-3 py-1.5 text-xs md:text-sm font-bold hover:bg-red-700">All Phones &amp; Tablets ({phoneItems.length})</button>
+                  {phoneBrands.map((brand) => (
+                    <button key={brand.label} type="button" onClick={() => pickPhoneBrand(brand.term)} className="whitespace-nowrap rounded-full bg-zinc-800 text-white px-3 py-1.5 text-xs md:text-sm font-bold hover:bg-zinc-700 hover:text-red-400">{brand.label} ({brand.count})</button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
         </nav>
       </header>
 
@@ -480,23 +525,25 @@ export default function Home() {
         <div className="max-w-screen-2xl mx-auto">
           <h2 className="text-center text-xl md:text-3xl font-black mb-2">Trusted <span className="text-red-600">Brands</span> We Stock</h2>
           <div className="w-20 h-1 bg-red-600 mx-auto mb-8" />
-          <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 md:gap-4">
+          <p className="text-center text-sm md:text-base text-zinc-500 mb-8 -mt-4">Genuine gear from the world&apos;s leading camera and creator brands.</p>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5">
             {[
+              ["/brands/dji.svg", "DJI"],
               ["/brands/canon.png", "Canon"],
-              ["/brands/nikon.png", "Nikon"],
-              ["/brands/sony.png", "Sony"],
-              ["/brands/panasonic.png", "Panasonic"],
-              ["/brands/lumix.png", "Lumix"],
-              ["/brands/fujifilm.png", "Fujifilm"],
-              ["/brands/dji.png", "DJI"],
-              ["/brands/blackmagic.png", "Blackmagic Design"],
-              ["/brands/red.png", "RED Digital Cinema"],
+              ["/brands/blackmagic.svg", "Blackmagic Design"],
               ["/brands/sigma.png", "Sigma"],
               ["/brands/tamron.png", "Tamron"],
               ["/brands/godox.png", "Godox"],
+              ["/brands/fujifilm.svg", "Fujifilm"],
+              ["/brands/google.svg", "Google"],
+              ["/brands/sony.svg", "Sony"],
+              ["/brands/nikon.svg", "Nikon"],
+              ["/brands/panasonic.svg", "Panasonic"],
+              ["/brands/red.svg", "RED"],
             ].map(([src, alt]) => (
-              <div key={alt} className="flex items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 px-4" style={{ height: 88 }}>
-                <img src={src} alt={alt} style={{ maxHeight: 44, maxWidth: 130, width: "auto", height: "auto" }} className="object-contain" />
+              <div key={alt} className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-zinc-200 bg-white px-4 py-5 shadow-sm transition hover:shadow-lg hover:-translate-y-0.5 hover:border-red-200">
+                <img src={src} alt={alt} style={{ maxHeight: 46, maxWidth: 150, width: "auto", height: "auto" }} className="object-contain" />
+                <span className="text-[11px] md:text-xs font-black uppercase tracking-widest text-zinc-400">{alt}</span>
               </div>
             ))}
           </div>
@@ -542,13 +589,42 @@ export default function Home() {
               <p className="text-sm text-zinc-600 mb-5">Fill the form and send it to us on WhatsApp or by email — we reply fast.</p>
               <label className="block text-sm font-bold mb-1" htmlFor="cf-name">Your name</label>
               <input id="cf-name" value={contactName} onChange={(e) => setContactName(e.target.value)} placeholder="e.g. John Mwangi" className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 mb-4 text-zinc-900" />
-              <label className="block text-sm font-bold mb-1" htmlFor="cf-reach">Your phone or email</label>
-              <input id="cf-reach" value={contactReach} onChange={(e) => setContactReach(e.target.value)} placeholder="e.g. 0712 345 678" className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 mb-4 text-zinc-900" />
+              <label className="block text-sm font-bold mb-1" htmlFor="cf-phone">Your phone number</label>
+              <div className="flex gap-2 mb-4">
+                <select id="cf-code" aria-label="Country code" value={contactCode} onChange={(e) => setContactCode(e.target.value)} className="rounded-lg border border-zinc-300 bg-white px-2 py-2.5 text-zinc-900 w-32 shrink-0">
+                  {[
+                    ["Kenya", "+254"],
+                    ["Uganda", "+256"],
+                    ["Tanzania", "+255"],
+                    ["Rwanda", "+250"],
+                    ["Burundi", "+257"],
+                    ["South Sudan", "+211"],
+                    ["Ethiopia", "+251"],
+                    ["Somalia", "+252"],
+                    ["DR Congo", "+243"],
+                    ["Zambia", "+260"],
+                    ["Zimbabwe", "+263"],
+                    ["South Africa", "+27"],
+                    ["Nigeria", "+234"],
+                    ["Ghana", "+233"],
+                    ["UAE", "+971"],
+                    ["United Kingdom", "+44"],
+                    ["USA / Canada", "+1"],
+                    ["India", "+91"],
+                    ["China", "+86"],
+                  ].map(([country, code]) => (
+                    <option key={code} value={code}>{country} {code}</option>
+                  ))}
+                </select>
+                <input id="cf-phone" type="tel" value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} placeholder="e.g. 712 345 678" className="flex-1 min-w-0 rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-zinc-900" />
+              </div>
+              <label className="block text-sm font-bold mb-1" htmlFor="cf-email">Your email <span className="font-medium text-zinc-500">(optional)</span></label>
+              <input id="cf-email" type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} placeholder="e.g. you@example.com" className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 mb-4 text-zinc-900" />
               <label className="block text-sm font-bold mb-1" htmlFor="cf-msg">Message</label>
               <textarea id="cf-msg" value={contactMsg} onChange={(e) => setContactMsg(e.target.value)} placeholder="What are you looking for?" rows={5} className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 mb-5 text-zinc-900" />
               <div className="flex flex-col sm:flex-row gap-3">
-                <button type="button" onClick={() => { const text = encodeURIComponent(`Hello Samplus Camera,\n\nName: ${contactName}\nContact: ${contactReach}\n\n${contactMsg}`); window.open(`https://wa.me/254720082614?text=${text}`, "_blank"); }} className="flex-1 rounded-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4">Send on WhatsApp</button>
-                <button type="button" onClick={() => { const subject = encodeURIComponent(`Website enquiry from ${contactName || "a customer"}`); const body = encodeURIComponent(`Name: ${contactName}\nContact: ${contactReach}\n\n${contactMsg}`); window.location.href = `mailto:sampluscamera@gmail.com?subject=${subject}&body=${body}`; }} className="flex-1 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white font-bold py-3 px-4">Send by Email</button>
+                <button type="button" onClick={() => { const text = encodeURIComponent(`Hello Samplus Camera,\n\nName: ${contactName}\nPhone: ${contactCode} ${contactPhone}${contactEmail ? `\nEmail: ${contactEmail}` : ""}\n\n${contactMsg}`); window.open(`https://wa.me/254720082614?text=${text}`, "_blank"); }} className="flex-1 rounded-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4">Send on WhatsApp</button>
+                <button type="button" onClick={() => { const subject = encodeURIComponent(`Website enquiry from ${contactName || "a customer"}`); const body = encodeURIComponent(`Name: ${contactName}\nPhone: ${contactCode} ${contactPhone}${contactEmail ? `\nEmail: ${contactEmail}` : ""}\n\n${contactMsg}`); window.location.href = `mailto:sampluscamera@gmail.com?subject=${subject}&body=${body}`; }} className="flex-1 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white font-bold py-3 px-4">Send by Email</button>
               </div>
             </div>
           </div>
