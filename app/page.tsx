@@ -312,7 +312,7 @@ export default function Home() {
             <div className="relative z-10 flex h-full flex-col justify-center p-5 md:p-10 max-w-2xl">
               <p className="mb-2 inline-block w-fit rounded-full bg-red-600 px-3 py-1 text-[11px] md:text-xs font-black uppercase tracking-widest text-white">Sale • Up to great savings</p>
               <h1 className="text-3xl md:text-6xl font-black leading-none text-white">
-                HOT DEALS — <span className="text-red-500">Cameras, Drones &amp; More</span>
+                HOT DEALS — <span className="text-red-500">Cameras, Drones, Phones &amp; More</span>
               </h1>
               <p className="mt-3 text-sm md:text-lg text-zinc-200 leading-6 md:leading-7">
                 Professional Cameras, Video Equipment, Drones, Audio Gear,
